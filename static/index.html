@@ -1,0 +1,1892 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PlanGrad — Sua rota até o TCC</title>
+  <style>
+    :root {
+      --bg-board: #f9fafb;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --border-light: #e2e8f0;
+      --border-medium: #cbd5e1;
+
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+
+      --accent-blue: #2563eb;
+      --accent-blue-hover: #1d4ed8;
+      --accent-blue-soft: #eff6ff;
+      --accent-blue-border: #bfdbfe;
+
+      --state-done: #10b981;
+      --state-done-soft: #ecfdf5;
+      --state-done-border: #a7f3d0;
+
+      --state-assumed: #d97706;
+      --state-assumed-soft: #fffbeb;
+      --state-assumed-border: #fde68a;
+
+      --state-suggested: #16a34a;
+      --state-suggested-soft: #f0fdf4;
+      --state-suggested-border: #bbf7d0;
+
+      --state-released: #0284c7;
+      --state-released-soft: #f0f9ff;
+      --state-released-border: #bae6fd;
+
+      --state-blocked: #dc2626;
+      --state-blocked-soft: #fef2f2;
+      --state-blocked-border: #fecaca;
+
+      --radius-card: 7px;
+      --radius-ctrl: 7px;
+      --radius-panel: 10px;
+      --ctrl-height: 33px;
+
+      --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-float: 0 6px 20px rgba(15, 23, 42, 0.09);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg-board);
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Cabeçalho Compacto */
+    header {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-light);
+      padding: 0 16px;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      z-index: 30;
+      flex-shrink: 0;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    header h1 {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    .header-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+    }
+
+    .tcc-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      color: var(--text-primary);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .tcc-track {
+      width: 56px;
+      height: 5px;
+      background: var(--border-medium);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .tcc-fill {
+      height: 100%;
+      background: var(--state-done);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    /* Popover da Legenda Sob Demanda */
+    .legend-popover {
+      position: absolute;
+      top: 40px;
+      right: 0;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-medium);
+      border-radius: var(--radius-panel);
+      padding: 10px 12px;
+      box-shadow: var(--shadow-float);
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 215px;
+      z-index: 50;
+    }
+
+    .legend-popover.open {
+      display: flex;
+    }
+
+    .legend-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    .legend-swatch {
+      width: 14px;
+      height: 10px;
+      border-radius: 3px;
+      border: 1.5px solid var(--border-medium);
+      background: var(--bg-surface);
+      flex-shrink: 0;
+    }
+
+    /* Botões e Controles Padronizados */
+    button {
+      height: var(--ctrl-height);
+      padding: 0 12px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-ctrl);
+      cursor: pointer;
+      background: var(--accent-blue);
+      color: #ffffff;
+      font-weight: 600;
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    button:hover {
+      background: var(--accent-blue-hover);
+    }
+
+    button.secondary {
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      border-color: var(--border-medium);
+    }
+
+    button.secondary:hover {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    button.btn-xs {
+      height: 26px;
+      padding: 0 8px;
+      font-size: 11px;
+      border-radius: 6px;
+    }
+
+    button.danger-ghost {
+      background: transparent;
+      color: var(--state-blocked);
+      border-color: var(--border-light);
+    }
+
+    button.danger-ghost:hover {
+      background: var(--state-blocked-soft);
+      border-color: var(--state-blocked-border);
+    }
+
+    button.ok-soft {
+      background: var(--state-done-soft);
+      color: #065f46;
+      border-color: var(--state-done-border);
+    }
+
+    button.ok-soft:hover {
+      background: #d1fae5;
+    }
+
+    /* Área Principal */
+    #main-container {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Menu Lateral com Divulgação Progressiva */
+    #sidebar {
+      width: 316px;
+      flex-shrink: 0;
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border-light);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      z-index: 20;
+      padding: 12px;
+      gap: 10px;
+      transition: margin-left 0.22s ease, opacity 0.18s ease;
+    }
+
+    #sidebar.collapsed {
+      margin-left: -316px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .side-section {
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-panel);
+      padding: 12px;
+      background: var(--bg-surface);
+    }
+
+    .side-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 9px;
+    }
+
+    .side-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .side-letter {
+      color: var(--accent-blue);
+      margin-right: 4px;
+    }
+
+    .ppc-badge {
+      font-size: 11px;
+      color: var(--text-secondary);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: 6px;
+      padding: 5px 8px;
+      margin-bottom: 9px;
+      line-height: 1.35;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 9px;
+    }
+
+    label {
+      display: block;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    select,
+    input[type="number"],
+    input[type="text"] {
+      width: 100%;
+      height: var(--ctrl-height);
+      padding: 0 9px;
+      border: 1px solid var(--border-medium);
+      border-radius: var(--radius-ctrl);
+      font-size: 12px;
+      color: var(--text-primary);
+      background: var(--bg-surface);
+    }
+
+    select:focus,
+    input:focus {
+      outline: none;
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 2.5px rgba(37, 99, 235, 0.12);
+    }
+
+    /* Seções Expansíveis (Divulgação Progressiva) */
+    details.disclosure {
+      border-top: 1px solid var(--border-light);
+      margin-top: 10px;
+      padding-top: 8px;
+    }
+
+    details.disclosure summary {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      user-select: none;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    details.disclosure summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.disclosure summary::after {
+      content: "▸";
+      font-size: 11px;
+      color: var(--text-muted);
+      transition: transform 0.15s ease;
+    }
+
+    details.disclosure[open] summary::after {
+      transform: rotate(90deg);
+    }
+
+    .disclosure-body {
+      margin-top: 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Indicadores Principais da Rota (Seção B) */
+    .route-metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      margin-bottom: 8px;
+    }
+
+    .metric-tile {
+      background: var(--bg-board);
+      border: 1px solid var(--border-light);
+      border-radius: 7px;
+      padding: 7px 9px;
+    }
+
+    .metric-tile.primary {
+      background: var(--accent-blue-soft);
+      border-color: var(--accent-blue-border);
+    }
+
+    .metric-k {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .metric-v {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-top: 2px;
+    }
+
+    .metric-tile.primary .metric-v {
+      color: var(--accent-blue);
+    }
+
+    .metric-s {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .status-line {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      background: var(--bg-board);
+      border: 1px solid var(--border-light);
+      border-radius: 6px;
+      padding: 6px 8px;
+      margin-bottom: 7px;
+      line-height: 1.35;
+    }
+
+    .alert-box {
+      padding: 7px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      line-height: 1.35;
+      margin-bottom: 7px;
+    }
+
+    .alert-diff {
+      background: var(--accent-blue-soft);
+      color: #1e3a8a;
+      border: 1px solid var(--accent-blue-border);
+    }
+
+    .alert-warn {
+      background: var(--state-assumed-soft);
+      color: #92400e;
+      border: 1px solid var(--state-assumed-border);
+    }
+
+    .alert-ok {
+      background: var(--state-done-soft);
+      color: #065f46;
+      border: 1px solid var(--state-done-border);
+    }
+
+    .alert-err {
+      background: var(--state-blocked-soft);
+      color: #991b1b;
+      border: 1px solid var(--state-blocked-border);
+    }
+
+    .sem-mini-card {
+      border: 1px solid var(--border-light);
+      border-radius: 6px;
+      padding: 6px 8px;
+      background: var(--bg-board);
+      font-size: 11px;
+    }
+
+    .sem-mini-head {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 2px;
+    }
+
+    .sem-mini-body {
+      color: var(--text-secondary);
+      line-height: 1.35;
+    }
+
+    /* Dropzone do Plano Base */
+    #plan-dropzone {
+      border: 1.5px dashed var(--border-medium);
+      border-radius: 7px;
+      padding: 8px;
+      background: var(--bg-board);
+      min-height: 46px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    #plan-dropzone.hover {
+      border-color: var(--accent-blue);
+      background: var(--accent-blue-soft);
+    }
+
+    .plan-chip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: 5px;
+      padding: 5px 7px;
+      margin-top: 5px;
+      font-size: 11.5px;
+    }
+
+    /* Lista Filtrável de Disciplinas (Seção C) */
+    .disc-list {
+      max-height: 270px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding-right: 2px;
+    }
+
+    .disc-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      border: 1px solid var(--border-light);
+      border-radius: 6px;
+      background: var(--bg-surface);
+      font-size: 11.5px;
+      cursor: grab;
+    }
+
+    .disc-row:hover {
+      border-color: var(--border-medium);
+      background: var(--bg-board);
+    }
+
+    .disc-row-info {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .disc-row-name {
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .disc-row-meta {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 1px;
+    }
+
+    .state-tag {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    .tag-cumprida { background: var(--state-done-soft); color: #065f46; }
+    .tag-suposicao { background: var(--state-assumed-soft); color: #92400e; }
+    .tag-sugerida { background: var(--state-suggested-soft); color: #166534; }
+    .tag-adiada { background: var(--state-released-soft); color: #075985; }
+    .tag-bloqueada { background: var(--state-blocked-soft); color: #991b1b; }
+    .tag-cursando { background: var(--accent-blue-soft); color: #1e40af; }
+
+    /* Quadro Branco Digital (Canvas Infinito) */
+    #board-area {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      background-color: var(--bg-board);
+      background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+      background-size: 24px 24px;
+      cursor: grab;
+      user-select: none;
+    }
+
+    #board-area.panning {
+      cursor: grabbing;
+    }
+
+    #canvas-stage {
+      position: absolute;
+      top: 0;
+      left: 0;
+      transform-origin: 0 0;
+      will-change: transform;
+    }
+
+    #lane-guides {
+      position: absolute;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .lane-col {
+      position: absolute;
+      top: 0;
+      border-right: 1px dashed rgba(203, 213, 225, 0.55);
+      pointer-events: none;
+    }
+
+    .lane-header {
+      position: sticky;
+      top: 10px;
+      margin: 10px auto 0 auto;
+      text-align: center;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--border-light);
+      border-radius: 6px;
+      padding: 4px 8px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .lane-header.base-sem {
+      background: var(--accent-blue-soft);
+      border-color: var(--accent-blue-border);
+      color: var(--accent-blue);
+      font-weight: 700;
+    }
+
+    #edges-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: visible;
+    }
+
+    #nodes-layer {
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Retângulos das Disciplinas (Linguagem visual recuperada e aprimorada) */
+    .node-card {
+      position: absolute;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-medium);
+      border-radius: var(--radius-card);
+      padding: 6px 8px;
+      cursor: grab;
+      user-select: none;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: left 0.25s ease,
+                  top 0.25s ease,
+                  opacity 0.18s ease,
+                  border-color 0.18s ease,
+                  box-shadow 0.18s ease;
+    }
+
+    .node-card:hover {
+      border-color: #64748b;
+      box-shadow: var(--shadow-float);
+      z-index: 15;
+    }
+
+    .node-card.dragging {
+      transition: none !important;
+      cursor: grabbing;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.15);
+      z-index: 30;
+    }
+
+    .node-card.selecionado {
+      border-color: var(--accent-blue);
+      border-width: 2px;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18), var(--shadow-float);
+      z-index: 18;
+    }
+
+    .node-card.vizinho-direto {
+      border-color: #60a5fa;
+      z-index: 12;
+    }
+
+    .node-card.no-plano {
+      box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.35), var(--shadow-card);
+    }
+
+    .node-card.tcc-alvo {
+      border-width: 2px;
+    }
+
+    /* Atenuação suave sem comprometer legibilidade */
+    .node-card.secundario {
+      opacity: 0.6;
+      background: #fcfdfe;
+    }
+
+    .node-card.secundario:hover {
+      opacity: 0.98;
+    }
+
+    /* Estados dos retângulos (bordas discretas + fundo quase branco) */
+    .cat-cumprida {
+      border-color: var(--state-done);
+      background: #f9fefb;
+    }
+
+    .cat-suposicao {
+      border-color: var(--state-assumed);
+      border-style: dashed;
+      background: #fffdf8;
+    }
+
+    .cat-sugerida {
+      border-color: var(--state-suggested);
+      background: #fafdfb;
+    }
+
+    .cat-adiada {
+      border-color: var(--state-released);
+      background: #fafdff;
+    }
+
+    .cat-bloqueada {
+      border-color: #fca5a5;
+      background: var(--bg-surface);
+    }
+
+    .cat-cursando {
+      border-color: var(--accent-blue);
+      background: #f8fbff;
+    }
+
+    .node-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    .node-meta-left {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .state-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .dot-cumprida { background: var(--state-done); }
+    .dot-suposicao { background: var(--state-assumed); }
+    .dot-sugerida { background: var(--state-suggested); }
+    .dot-adiada { background: var(--state-released); }
+    .dot-bloqueada { background: var(--state-blocked); }
+    .dot-cursando { background: var(--accent-blue); }
+
+    .node-pill {
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 0 5px;
+      border-radius: 4px;
+      line-height: 1.4;
+    }
+
+    .pill-done {
+      background: var(--state-done-soft);
+      color: #065f46;
+      border: 1px solid var(--state-done-border);
+    }
+
+    .pill-assumed {
+      background: var(--state-assumed-soft);
+      color: #92400e;
+      border: 1px dashed var(--state-assumed);
+    }
+
+    .node-add-btn {
+      width: 18px;
+      height: 18px;
+      padding: 0;
+      font-size: 11px;
+      border-radius: 4px;
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-light);
+    }
+
+    .node-add-btn:hover {
+      background: var(--border-light);
+      color: var(--text-primary);
+    }
+
+    .node-add-btn.added {
+      background: var(--state-suggested);
+      border-color: var(--state-suggested);
+      color: #ffffff;
+    }
+
+    .node-title {
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.24;
+      color: var(--text-primary);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    svg path {
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: opacity 0.18s ease, stroke 0.18s ease, stroke-width 0.18s ease;
+    }
+
+    /* Barra Flutuante de Ferramentas do Quadro */
+    .board-toolbar {
+      position: absolute;
+      bottom: 16px;
+      right: 16px;
+      z-index: 25;
+      display: flex;
+      align-items: center;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-medium);
+      border-radius: 9px;
+      box-shadow: var(--shadow-float);
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .board-toolbar button {
+      height: 28px;
+      padding: 0 9px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    .board-toolbar button:hover {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    .board-toolbar button.active-tool {
+      background: var(--accent-blue-soft);
+      color: var(--accent-blue);
+    }
+
+    .toolbar-sep {
+      width: 1px;
+      height: 18px;
+      background: var(--border-light);
+      margin: 0 2px;
+    }
+
+    /* Painel Contextual Flutuante ao Selecionar Disciplina */
+    #inspector {
+      position: absolute;
+      bottom: 16px;
+      left: 16px;
+      max-width: 560px;
+      width: calc(100% - 410px);
+      min-width: 320px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-medium);
+      border-radius: var(--radius-panel);
+      padding: 12px 14px;
+      box-shadow: var(--shadow-float);
+      z-index: 28;
+      display: none;
+    }
+
+    .insp-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .insp-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.3;
+    }
+
+    .insp-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 4px;
+      flex-wrap: wrap;
+    }
+
+    .insp-chip {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-light);
+    }
+
+    .insp-chip.tcc {
+      background: var(--accent-blue-soft);
+      color: var(--accent-blue);
+      border-color: var(--accent-blue-border);
+    }
+
+    .insp-detail {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      margin-top: 7px;
+      line-height: 1.4;
+    }
+
+    .insp-deps {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .insp-actions {
+      display: flex;
+      gap: 5px;
+      margin-top: 9px;
+      flex-wrap: wrap;
+    }
+
+    .insp-actions button {
+      height: 26px;
+      font-size: 11px;
+      padding: 0 8px;
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-medium);
+    }
+
+    .insp-actions button:hover {
+      background: var(--bg-subtle);
+    }
+
+    .insp-actions button.ativo-ConcluidaConfirmada,
+    .insp-actions button.ativo-Dispensada {
+      background: var(--state-done-soft);
+      color: #065f46;
+      border-color: var(--state-done);
+    }
+
+    .insp-actions button.ativo-ConcluidaPorSuposicao {
+      background: var(--state-assumed-soft);
+      color: #92400e;
+      border-color: var(--state-assumed);
+    }
+
+    .insp-actions button.ativo-EmAndamento {
+      background: var(--accent-blue-soft);
+      color: var(--accent-blue);
+      border-color: var(--accent-blue);
+    }
+
+    .insp-actions button.ativo-Reprovada {
+      background: var(--state-blocked-soft);
+      color: #991b1b;
+      border-color: var(--state-blocked);
+    }
+
+    .insp-actions button.ativo-Pendente,
+    .insp-actions button.ativo-NaoInformada {
+      background: var(--text-primary);
+      color: #ffffff;
+      border-color: var(--text-primary);
+    }
+
+    /* Toast discreto */
+    #toast {
+      position: fixed;
+      top: 58px;
+      right: 16px;
+      z-index: 45;
+      background: var(--text-primary);
+      color: #ffffff;
+      padding: 8px 13px;
+      border-radius: 7px;
+      font-size: 11.5px;
+      font-weight: 500;
+      box-shadow: var(--shadow-float);
+      opacity: 0;
+      transform: translateY(-6px);
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 960px) {
+      .header-sub { display: none; }
+      #sidebar {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        box-shadow: var(--shadow-float);
+      }
+      #inspector {
+        width: calc(100% - 32px);
+        bottom: 54px;
+      }
+    }
+
+    /* ===== Acréscimos da nova versão ===== */
+    .lane-sub { display: block; font-size: 10px; font-weight: 500; color: var(--text-muted); margin-top: 1px; }
+    .lane-header.base-sem .lane-sub { color: var(--accent-blue); }
+    .lane-header { line-height: 1.25; }
+
+    .node-card { height: 58px; }
+    .node-card.cat-futuro { border-color: var(--border-medium); background: var(--bg-surface); }
+    .node-card.critico { box-shadow: inset 3px 0 0 #f59e0b, var(--shadow-card); }
+    .node-card.critico:hover { box-shadow: inset 3px 0 0 #f59e0b, var(--shadow-float); }
+    .node-card.tcc-alvo { border-width: 2px; border-color: var(--text-primary); }
+    .node-card.dim { opacity: 0.25; }
+    .node-card.dim:hover { opacity: 0.95; }
+    .dot-futuro { background: #94a3b8; }
+    .tag-gargalo { font-size: 9.5px; font-weight: 700; color: #b45309; text-transform: uppercase; letter-spacing: .02em; }
+    .tag-tcc { font-size: 9px; font-weight: 700; color: #fff; background: var(--text-primary); border-radius: 4px; padding: 1px 5px; letter-spacing: .03em; }
+
+    .insp-actions button.ativo-Pendente { background: var(--bg-subtle); color: var(--text-primary); border-color: #64748b; font-weight: 700; }
+    .insp-chip.crit { background: var(--state-assumed-soft); color: #92400e; border-color: var(--state-assumed-border); }
+    .insp-chip.ok { background: var(--state-done-soft); color: #065f46; border-color: var(--state-done-border); }
+    .rel-row { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+    .rel-row b { font-weight: 600; color: var(--text-secondary); margin-right: 2px; }
+    .rel { font-size: 10.5px; padding: 2px 7px; height: auto; border-radius: 5px; border: 1px solid var(--border-medium); background: #fff; color: var(--text-secondary); font-weight: 500; cursor: pointer; }
+    .rel:hover { background: var(--bg-subtle); }
+    .rel.done { border-color: var(--state-done-border); color: #065f46; background: var(--state-done-soft); }
+    .hint { font-size: 10.5px; color: var(--text-muted); line-height: 1.35; margin-top: 2px; }
+    .legend-swatch.crit { border-color: #f59e0b; box-shadow: inset 3px 0 0 #f59e0b; }
+    .legend-line { display: inline-block; width: 22px; border-top: 2.5px solid #f59e0b; flex-shrink: 0; }
+</style>
+</head>
+<body>
+  <header>
+    <div class="header-left">
+      <button type="button" class="secondary btn-xs" onclick="alternarSidebar()" title="Mostrar ou recolher menu lateral">&#9776; Menu</button>
+      <div class="brand-mark">
+        <h1>PlanGrad</h1>
+        <span id="ppc-header-sub" class="header-sub"></span>
+      </div>
+    </div>
+
+    <div class="header-right">
+      <div class="tcc-pill" title="Progresso na cadeia de pré-requisitos até o TCC">
+        <span id="tcc-progress-text">TCC: 0/0 • 0h</span>
+        <div class="tcc-track"><div id="tcc-fill" class="tcc-fill" style="width:0%"></div></div>
+      </div>
+
+      <button type="button" class="secondary btn-xs" onclick="alternarLegenda()">Legenda</button>
+
+      <div id="legend-popover" class="legend-popover">
+        <div class="legend-row"><span class="legend-swatch" style="border-color:var(--state-done); background:#f9fefb;"></span>Concluída (confirmada)</div>
+        <div class="legend-row"><span class="legend-swatch" style="border-color:var(--state-assumed); border-style:dashed; background:#fffdf8;"></span>Concluída por suposição</div>
+        <div class="legend-row"><span class="legend-swatch" style="border-color:var(--state-suggested); background:#fafdfb;"></span>Fazer neste semestre</div>
+        <div class="legend-row"><span class="legend-swatch" style="border-color:var(--accent-blue); background:#f8fbff;"></span>Em andamento</div>
+        <div class="legend-row"><span class="legend-swatch" style="border-color:var(--border-medium);"></span>Semestres seguintes</div>
+        <div class="legend-row"><span class="legend-swatch crit"></span>Gargalo: se atrasar, o TCC atrasa</div>
+        <div class="legend-row"><span class="legend-line"></span>Caminho crítico até o TCC</div>
+      </div>
+    </div>
+  </header>
+
+  <div id="toast"></div>
+
+  <div id="main-container">
+    <aside id="sidebar">
+      <!-- A. Minha simulação -->
+      <section class="side-section">
+        <div class="side-title-row">
+          <h2 class="side-title"><span class="side-letter">A.</span> Minha simulação</h2>
+        </div>
+
+        <div style="margin-bottom:9px;">
+          <label for="ppc-select">Matriz curricular (PPC)</label>
+          <select id="ppc-select"></select>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:4px;">
+          <div>
+            <label for="semestre-ref">Semestre base</label>
+            <select id="semestre-ref"></select>
+          </div>
+          <div>
+            <label for="horas">Limite (h/sem.)</label>
+            <input type="number" id="horas" value="400" min="30" max="600" step="30" />
+          </div>
+        </div>
+        <div class="hint">Disciplinas de semestres anteriores ao base contam como concluídas. Clique numa disciplina para corrigir.</div>
+      </section>
+
+      <!-- B. Minha rota -->
+      <section class="side-section">
+        <div class="side-title-row">
+          <h2 class="side-title"><span class="side-letter">B.</span> Minha rota até o TCC</h2>
+        </div>
+        <div id="rota-resumo-container"></div>
+      </section>
+    </aside>
+
+    <!-- Quadro Branco Digital -->
+    <main id="board-area">
+      <div id="canvas-stage">
+        <div id="lane-guides"></div>
+        <svg id="edges-layer"></svg>
+        <div id="nodes-layer"></div>
+      </div>
+
+      <div class="board-toolbar" role="toolbar" aria-label="Ferramentas do quadro branco">
+        <button type="button" onclick="ajustarZoom(-0.12)" title="Afastar (Zoom Out)">&minus;</button>
+        <button type="button" id="zoom-indicator" onclick="resetarZoom100()" title="Redefinir zoom para 100%">100%</button>
+        <button type="button" onclick="ajustarZoom(0.12)" title="Aproximar (Zoom In)">+</button>
+        <div class="toolbar-sep"></div>
+        <button type="button" onclick="enquadrarGrafo()" title="Ajustar zoom para enquadrar toda a rota">Ajustar à tela</button>
+        <button type="button" onclick="centralizarGrafo()" title="Centralizar visualização">Centralizar</button>
+        <div class="toolbar-sep"></div>
+        <button type="button" id="btn-conexoes" class="active-tool" onclick="alternarConexoes()" title="Mostrar ou ocultar as ligações de pré-requisito fora do caminho crítico">Conexões</button>
+      </div>
+
+      <div id="inspector"></div>
+    </main>
+  </div>
+
+  <script>
+    let estado = null;
+    let modelo = null;
+    let posicoes = {};
+    let layoutBounds = { width: 1200, height: 600 };
+    let elementosCards = {};
+    let edgeEls = [];
+    let colIdx = {};
+    let selecionadoId = null;
+    let hoverId = null;
+    let mostrarConexoes = true;
+    let toastTimer = null;
+    let debounceHoras = null;
+
+    let zoomLevel = 1;
+    let panX = 24;
+    let panY = 16;
+
+    const CARD_W = 154;
+    const CARD_H = 58;
+    const COL_GAP = 80;
+    const ROW_GAP = 18;
+    const BOARD_PAD_X = 36;
+    const BOARD_TOP_H = 68;
+    const BOARD_PAD_Y = 36;
+    const MAX_LINHAS_CONCLUIDAS = 10;
+
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const ehConcluida = n => n.noCategoria === "cumprida" || n.noCategoria === "suposicao";
+
+    function aplicarCamera() {
+      const stage = document.getElementById("canvas-stage");
+      const board = document.getElementById("board-area");
+      stage.style.transform = `translate3d(${panX}px, ${panY}px, 0) scale(${zoomLevel})`;
+      document.getElementById("zoom-indicator").textContent = `${Math.round(zoomLevel * 100)}%`;
+
+      const step = 24 * zoomLevel;
+      board.style.backgroundSize = `${step}px ${step}px`;
+      board.style.backgroundPosition = `${panX}px ${panY}px`;
+    }
+
+    function ajustarZoom(delta) {
+      const board = document.getElementById("board-area");
+      const cx = board.clientWidth / 2;
+      const cy = board.clientHeight / 2;
+      zoomNoPonto(cx, cy, zoomLevel + delta);
+    }
+
+    function zoomNoPonto(screenX, screenY, novoZoom) {
+      const clamped = Math.min(2.2, Math.max(0.35, Number(novoZoom.toFixed(3))));
+      if (clamped === zoomLevel) return;
+      const worldX = (screenX - panX) / zoomLevel;
+      const worldY = (screenY - panY) / zoomLevel;
+      zoomLevel = clamped;
+      panX = screenX - worldX * zoomLevel;
+      panY = screenY - worldY * zoomLevel;
+      aplicarCamera();
+    }
+
+    function resetarZoom100() {
+      zoomLevel = 1;
+      panX = 24;
+      panY = 16;
+      aplicarCamera();
+    }
+
+    function enquadrarGrafo() {
+      const board = document.getElementById("board-area");
+      const keys = Object.keys(posicoes);
+      if (keys.length === 0) return;
+
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      keys.forEach(k => {
+        const p = posicoes[k];
+        minX = Math.min(minX, p.x);
+        minY = Math.min(minY, p.y - 38);
+        maxX = Math.max(maxX, p.x + CARD_W);
+        maxY = Math.max(maxY, p.y + CARD_H);
+      });
+
+      const contentW = Math.max(200, maxX - minX);
+      const contentH = Math.max(200, maxY - minY);
+      const pad = 42;
+      const availW = Math.max(300, board.clientWidth - pad * 2);
+      const availH = Math.max(300, board.clientHeight - pad * 2);
+
+      const fitScale = Math.min(1.05, Math.max(0.4, Math.min(availW / contentW, availH / contentH)));
+      zoomLevel = Number(fitScale.toFixed(3));
+      panX = (board.clientWidth - contentW * zoomLevel) / 2 - minX * zoomLevel;
+      panY = (board.clientHeight - contentH * zoomLevel) / 2 - minY * zoomLevel;
+      aplicarCamera();
+    }
+
+    function centralizarGrafo() {
+      const board = document.getElementById("board-area");
+      const keys = Object.keys(posicoes);
+      if (keys.length === 0) return;
+
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      keys.forEach(k => {
+        const p = posicoes[k];
+        minX = Math.min(minX, p.x);
+        minY = Math.min(minY, p.y - 38);
+        maxX = Math.max(maxX, p.x + CARD_W);
+        maxY = Math.max(maxY, p.y + CARD_H);
+      });
+
+      const cx = (minX + maxX) / 2;
+      const cy = (minY + maxY) / 2;
+      panX = board.clientWidth / 2 - cx * zoomLevel;
+      panY = board.clientHeight / 2 - cy * zoomLevel;
+      aplicarCamera();
+    }
+
+    // Inicializa zoom com rodinha e pan com arraste no quadro branco
+    (function inicializarInteracoesQuadro() {
+      const board = document.getElementById("board-area");
+      let panning = false;
+      let startX = 0;
+      let startY = 0;
+
+      board.addEventListener("wheel", e => {
+        e.preventDefault();
+        const rect = board.getBoundingClientRect();
+        const mx = e.clientX - rect.left;
+        const my = e.clientY - rect.top;
+        const fator = e.deltaY < 0 ? 1.1 : 0.91;
+        zoomNoPonto(mx, my, zoomLevel * fator);
+      }, { passive: false });
+
+      board.addEventListener("pointerdown", e => {
+        if (
+          e.target.closest(".node-card") ||
+          e.target.closest("#inspector") ||
+          e.target.closest(".board-toolbar")
+        ) return;
+        panning = true;
+        startX = e.clientX - panX;
+        startY = e.clientY - panY;
+        board.classList.add("panning");
+      });
+
+      window.addEventListener("pointermove", e => {
+        if (!panning) return;
+        panX = e.clientX - startX;
+        panY = e.clientY - startY;
+        aplicarCamera();
+      });
+
+      window.addEventListener("pointerup", () => {
+        if (!panning) return;
+        panning = false;
+        board.classList.remove("panning");
+      });
+    })();
+
+    function alternarSidebar() {
+      document.getElementById("sidebar").classList.toggle("collapsed");
+    }
+
+    function alternarLegenda() {
+      document.getElementById("legend-popover").classList.toggle("open");
+    }
+
+    document.addEventListener("click", e => {
+      const pop = document.getElementById("legend-popover");
+      if (pop.classList.contains("open") && !e.target.closest(".header-right")) {
+        pop.classList.remove("open");
+      }
+    });
+
+    function mostrarToast(texto) {
+      const el = document.getElementById("toast");
+      el.textContent = texto;
+      el.classList.add("show");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 3000);
+    }
+
+    // ───────── Comunicação ─────────
+    async function chamar(url, corpo, reenquadrar) {
+      try {
+        const res = await fetch(url, corpo === undefined ? undefined : {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(corpo)
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        estado = await res.json();
+        renderizar(reenquadrar);
+        return true;
+      } catch (e) {
+        mostrarToast("Erro de comunicação com o servidor (" + e.message + ")");
+        return false;
+      }
+    }
+
+    async function recalcular() {
+      const sem = parseInt($("semestre-ref").value, 10) || 1;
+      const horas = Math.min(600, Math.max(30, parseInt($("horas").value, 10) || 400));
+      selecionadoId = null;
+      $("inspector").style.display = "none";
+      await chamar("/api/configurar", {
+        reqPPCId: $("ppc-select").value || null,
+        reqSemestreRef: sem,
+        reqLimiteHoras: horas,
+        reqModoOferta: "adiantamento"
+      }, true);
+    }
+
+    async function marcar(id, novoEstado) {
+      const ok = await chamar("/api/editar", { reqCodigo: id, reqEstado: novoEstado }, false);
+      if (!ok) return;
+      const d = estado.respDiffAnterior;
+      if (d && d.diffSuposicoesQuebradas.length > 0) {
+        const q = d.diffSuposicoesQuebradas;
+        mostrarToast(q.length + " disciplina(s) voltaram a pendente por dependerem dessa: " + q.slice(0, 3).join(", ") + (q.length > 3 ? "..." : ""));
+      } else if (d && /alterada|antecipada/.test(d.diffResumo)) {
+        mostrarToast(d.diffResumo);
+      }
+    }
+
+    // ───────── Análise do grafo (somente a cadeia do TCC) ─────────
+    function analisar(est) {
+      const cadeia = est.respNos.filter(n => n.noNoCaminhoTCC);
+      const mapa = {};
+      cadeia.forEach(n => { mapa[n.noId] = n; });
+      const restantes = cadeia.filter(n => !ehConcluida(n));
+      const rest = new Set(restantes.map(n => n.noId));
+
+      const prereqs = {}, deps = {};
+      restantes.forEach(n => { prereqs[n.noId] = n.noPreRequisitos.filter(p => rest.has(p)); deps[n.noId] = []; });
+      restantes.forEach(n => prereqs[n.noId].forEach(p => deps[p].push(n.noId)));
+
+      const up = {}, down = {};
+      const calcUp = id => up[id] ?? (up[id] = 1 + Math.max(0, ...prereqs[id].map(calcUp)));
+      const calcDown = id => down[id] ?? (down[id] = 1 + Math.max(0, ...deps[id].map(calcDown)));
+      restantes.forEach(n => { calcUp(n.noId); calcDown(n.noId); });
+
+      const cadeiaMax = restantes.length ? Math.max(...restantes.map(n => up[n.noId] + down[n.noId] - 1)) : 0;
+      const critico = new Set(restantes.filter(n => up[n.noId] + down[n.noId] - 1 === cadeiaMax).map(n => n.noId));
+
+      const anc = {}, desc = {};
+      const calcAnc = id => anc[id] ?? (anc[id] = new Set(prereqs[id].flatMap(p => [p, ...calcAnc(p)])));
+      const calcDesc = id => desc[id] ?? (desc[id] = new Set(deps[id].flatMap(d => [d, ...calcDesc(d)])));
+      restantes.forEach(n => { calcAnc(n.noId); calcDesc(n.noId); });
+
+      // Só desenha a ligação u→v quando não existe outro caminho de u até v
+      const arestas = [];
+      restantes.forEach(v => {
+        prereqs[v.noId].forEach(u => {
+          const redundante = prereqs[v.noId].some(w => w !== u && anc[w].has(u));
+          if (!redundante) {
+            arestas.push({ u, v: v.noId, crit: critico.has(u) && critico.has(v.noId) && up[v.noId] === up[u] + 1 });
+          }
+        });
+      });
+
+      const horasRestantes = restantes.reduce((s, n) => s + n.noCargaHoraria, 0);
+      return { cadeia, mapa, restantes, rest, prereqs, deps, up, down, cadeiaMax, critico, anc, desc, arestas, horasRestantes };
+    }
+
+    // ───────── Controles e painéis laterais ─────────
+    function preencherControles() {
+      const selPPC = $("ppc-select");
+      if (selPPC.options.length === 0) {
+        estado.respPPCsDisponiveis.forEach(p => {
+          const o = document.createElement("option");
+          o.value = p.ppcId;
+          o.textContent = `${p.ppcCurso} — ${p.ppcVersao}`;
+          selPPC.appendChild(o);
+        });
+      }
+      selPPC.value = estado.respPPCAtivo.ppcId;
+      $("ppc-header-sub").textContent = `${estado.respPPCAtivo.ppcInstituicao} • ${estado.respPPCAtivo.ppcCurso}`;
+
+      const selSem = $("semestre-ref");
+      if (selSem.options.length === 0) {
+        const max = Math.max(8, ...estado.respNos.map(n => n.noSemestre));
+        for (let s = 1; s <= max; s++) {
+          const o = document.createElement("option");
+          o.value = String(s);
+          o.textContent = `${s}º Semestre`;
+          selSem.appendChild(o);
+        }
+      }
+      selSem.value = String(estado.respSemestreRef);
+      if (document.activeElement !== $("horas")) $("horas").value = estado.respLimiteHoras;
+    }
+
+    function atualizarProgressoTCC() {
+      const { cadeia } = modelo;
+      const feitas = cadeia.filter(ehConcluida);
+      const total = cadeia.length || 1;
+      const pct = Math.round((feitas.length / total) * 100);
+      const hF = feitas.reduce((s, n) => s + n.noCargaHoraria, 0);
+      const hT = cadeia.reduce((s, n) => s + n.noCargaHoraria, 0);
+      $("tcc-progress-text").textContent = `TCC: ${feitas.length}/${cadeia.length} (${pct}%) • ${hF}/${hT}h`;
+      $("tcc-fill").style.width = pct + "%";
+    }
+
+    function editou() {
+      const base = estado.respSemestreRef;
+      return estado.respNos.some(n => n.noNoCaminhoTCC && (
+        ["ConcluidaConfirmada", "EmAndamento", "Dispensada", "Reprovada"].includes(n.noEstadoAtual) ||
+        (n.noSemestre < base && n.noEstadoAtual === "Pendente")));
+    }
+
+    function renderizarResumo() {
+      const m = modelo;
+      const el = $("rota-resumo-container");
+      if (!estado.respIniciado) { el.innerHTML = `<div class="status-line">Calculando...</div>`; return; }
+
+      const d = estado.respDiffAnterior;
+      const diffHtml = d ? `<div class="alert-box alert-diff"><strong>Alteração na previsão:</strong> ${esc(d.diffResumo)}${
+        d.diffSuposicoesQuebradas.length ? `<br/><em>Suposições invalidadas:</em> ${esc(d.diffSuposicoesQuebradas.join(", "))}.` : ""}</div>` : "";
+      const reset = editou() ? `<button type="button" class="secondary btn-xs" style="width:100%; margin-top:4px;" onclick="recalcular()">Descartar ajustes e restaurar progressão ideal</button>` : "";
+      const nota = `<div class="hint" style="margin-top:6px;">O quadro mostra só as ${m.cadeia.length} disciplinas que levam ao TCC (de ${estado.respNos.length} no curso).</div>`;
+
+      if (m.restantes.length === 0) {
+        el.innerHTML = `${diffHtml}<div class="alert-box alert-ok" style="margin-bottom:0;"><strong>Cadeia do TCC concluída</strong><br/>Todas as disciplinas que levam ao TCC estão cumpridas.</div>${reset}${nota}`;
+        return;
+      }
+
+      const trajeto = estado.respTrajetoTCC || [];
+      const limite = estado.respLimiteHoras;
+      if (trajeto.length === 0) {
+        const maior = m.cadeia.reduce((a, n) => n.noCargaHoraria > a.noCargaHoraria ? n : a, m.cadeia[0]);
+        el.innerHTML = `<div class="alert-box alert-err" style="margin-bottom:0;"><strong>Sem rota possível com ${limite}h por semestre.</strong><br/>${esc(maior.noNome)} tem ${maior.noCargaHoraria}h e não cabe nesse limite. Aumente o limite.</div>${nota}`;
+        return;
+      }
+
+      const base = estado.respSemestreRef;
+      const fim = estado.respConclusaoTCC;
+      const desb = estado.respDesbloqueioTCC;
+      const qtd = fim ? fim - base + 1 : trajeto.length;
+      const minHoras = Math.ceil(m.horasRestantes / limite);
+      const minimo = Math.max(m.cadeiaMax, minHoras);
+
+      let otimo = "";
+      if (fim && qtd <= minimo) {
+        otimo = `<div class="alert-box alert-ok"><strong>Menor prazo possível.</strong> A cadeia de pré-requisitos exige ${m.cadeiaMax} semestre(s) e as ${m.horasRestantes}h restantes pedem ${minHoras} com ${limite}h por semestre.</div>`;
+      } else if (fim) {
+        otimo = `<div class="alert-box alert-warn"><strong>Melhor rota encontrada.</strong> O mínimo teórico seria ${minimo} semestre(s) (cadeia de ${m.cadeiaMax}; ${minHoras} pelo limite de horas), mas a distribuição de cargas não chega nele.</div>`;
+      }
+
+      const bloqueadas = m.restantes.filter(n => n.noCategoria === "bloqueada").length;
+      el.innerHTML = `
+        ${diffHtml}
+        <div class="route-metrics">
+          <div class="metric-tile primary">
+            <div class="metric-k">Previsão TCC</div>
+            <div class="metric-v">${fim ? fim + "º sem." : "—"}</div>
+            <div class="metric-s">${qtd} semestre(s) a partir do ${base}º</div>
+          </div>
+          <div class="metric-tile">
+            <div class="metric-k">Desbloqueio</div>
+            <div class="metric-v">${desb ? desb + "º sem." : "—"}</div>
+            <div class="metric-s">${m.restantes.length} disc. • ${m.horasRestantes}h restantes</div>
+          </div>
+        </div>
+        ${otimo}
+        <div class="status-line">Rota calculada priorizando o caminho crítico: as disciplinas que mais atrasariam o TCC entram primeiro.</div>
+        ${reset}
+        ${nota}`;
+    }
+
+    function alternarConexoes() {
+      mostrarConexoes = !mostrarConexoes;
+      $("btn-conexoes").className = mostrarConexoes ? "active-tool" : "";
+      atualizarDestaque();
+    }
+
+    // ───────── Layout: colunas = semestres planejados ─────────
+    function calcularLayout() {
+      const m = modelo;
+      const base = estado.respSemestreRef;
+      const ultimo = estado.respConclusaoTCC;
+      const horasDoSem = Object.fromEntries((estado.respTrajetoTCC || []).map(s => [s.semNumero, s.semHoras]));
+      const stepX = CARD_W + COL_GAP;
+      const stepY = CARD_H + ROW_GAP;
+      const lanes = [];
+
+      // Concluídas (agrupadas por semestre do PPC, em até duas colunas)
+      const feitas = m.cadeia.filter(ehConcluida).sort((a, b) => a.noSemestre - b.noSemestre || a.noNome.localeCompare(b.noNome));
+      for (let i = 0; i < feitas.length; i += MAX_LINHAS_CONCLUIDAS) {
+        lanes.push({
+          titulo: i === 0 ? "Concluídas" : "Concluídas (cont.)",
+          sub: i === 0 ? `${feitas.length} disciplina(s)` : "",
+          nos: feitas.slice(i, i + MAX_LINHAS_CONCLUIDAS), tipo: "feitas"
+        });
+      }
+
+      // Semestres planejados
+      const porSem = {};
+      const semPlano = [];
+      m.restantes.forEach(n => {
+        if (n.noSemestrePlanejado == null) semPlano.push(n);
+        else (porSem[n.noSemestrePlanejado] = porSem[n.noSemestrePlanejado] || []).push(n);
+      });
+      const linha = {};
+      Object.keys(porSem).map(Number).sort((a, b) => a - b).forEach(s => {
+        const lista = porSem[s];
+        const chave = n => {
+          const ps = m.prereqs[n.noId].filter(p => linha[p] !== undefined);
+          return ps.length ? ps.reduce((a, p) => a + linha[p], 0) / ps.length : 1e6;
+        };
+        lista.sort((a, b) =>
+          (chave(a) - chave(b)) ||
+          ((m.critico.has(b.noId) ? 1 : 0) - (m.critico.has(a.noId) ? 1 : 0)) ||
+          (a.noSemestre - b.noSemestre) || a.noNome.localeCompare(b.noNome));
+        lista.forEach((n, i) => { linha[n.noId] = i; });
+        const h = horasDoSem[s] ?? lista.reduce((t, n) => t + n.noCargaHoraria, 0);
+        lanes.push({
+          titulo: `${s}º Semestre${s === base ? " (agora)" : ""}${s === ultimo ? " • TCC" : ""}`,
+          sub: `${h}h / ${estado.respLimiteHoras}h`, nos: lista, tipo: s === base ? "base" : "plano"
+        });
+      });
+      if (semPlano.length) lanes.push({ titulo: "Sem previsão", sub: "não coube em 24 semestres", nos: semPlano, tipo: "plano" });
+
+      posicoes = {};
+      colIdx = {};
+      let maxLinhas = 1;
+      lanes.forEach((lane, i) => {
+        maxLinhas = Math.max(maxLinhas, lane.nos.length);
+        lane.nos.forEach((n, r) => {
+          posicoes[n.noId] = { x: BOARD_PAD_X + i * stepX, y: BOARD_TOP_H + r * stepY, colIdx: i };
+          colIdx[n.noId] = i;
+        });
+      });
+
+      layoutBounds = {
+        width: BOARD_PAD_X * 2 + lanes.length * stepX - COL_GAP,
+        height: BOARD_TOP_H + maxLinhas * stepY - ROW_GAP + BOARD_PAD_Y
+      };
+
+      $("lane-guides").style.width = layoutBounds.width + "px";
+      $("lane-guides").style.height = layoutBounds.height + "px";
+      $("lane-guides").innerHTML = lanes.map((lane, i) => {
+        const left = BOARD_PAD_X + i * stepX - COL_GAP / 2;
+        return `<div class="lane-col" style="left:${left}px; width:${stepX}px; height:${layoutBounds.height}px;">
+          <div class="lane-header ${lane.tipo === "base" ? "base-sem" : ""}" style="width:${CARD_W}px;">${esc(lane.titulo)}<span class="lane-sub">${esc(lane.sub || "\u00a0")}</span></div>
+        </div>`;
+      }).join("");
+    }
+
+    function renderizar(reenquadrar) {
+      if (!estado || !estado.respNos) return;
+      preencherControles();
+      modelo = analisar(estado);
+      atualizarProgressoTCC();
+      renderizarResumo();
+      calcularLayout();
+      renderizarCards();
+      desenharArestas();
+      if (reenquadrar) enquadrarGrafo();
+      renderizarInspetor();
+    }
+
+    function renderizarCards() {
+      const layer = $("nodes-layer");
+      layer.innerHTML = "";
+      elementosCards = {};
+      const base = estado.respSemestreRef;
+      const etapas = new Set(estado.respEtapasTCCIds || []);
+
+      modelo.cadeia.forEach(no => {
+        const p = posicoes[no.noId];
+        if (!p) return;
+        const feita = ehConcluida(no);
+        let cat, dot;
+        if (no.noCategoria === "cumprida") { cat = "cat-cumprida"; dot = "dot-cumprida"; }
+        else if (no.noCategoria === "suposicao") { cat = "cat-suposicao"; dot = "dot-suposicao"; }
+        else if (no.noCategoria === "cursando") { cat = "cat-cursando"; dot = "dot-cursando"; }
+        else if (no.noSemestrePlanejado === base) { cat = "cat-sugerida"; dot = "dot-sugerida"; }
+        else { cat = "cat-futuro"; dot = "dot-futuro"; }
+
+        const crit = modelo.critico.has(no.noId);
+        const alvo = etapas.has(no.noId);
+        const card = document.createElement("div");
+        card.className = ["node-card", cat, crit ? "critico" : "", alvo ? "tcc-alvo" : ""].filter(Boolean).join(" ");
+        card.dataset.id = no.noId;
+        card.style.width = CARD_W + "px";
+        card.style.height = CARD_H + "px";
+        card.style.left = p.x + "px";
+        card.style.top = p.y + "px";
+        card.title = `${no.noNome} (${no.noId} • ${no.noCargaHoraria}h)`;
+
+        const direita = feita
+          ? `<span class="node-pill ${no.noCategoria === "cumprida" ? "pill-done" : "pill-assumed"}">${no.noCategoria === "cumprida" ? "&#10003;" : "~"}</span>`
+          : `${crit ? '<span class="tag-gargalo">gargalo</span>' : ""}${alvo ? '<span class="tag-tcc">TCC</span>' : ""}`;
+
+        card.innerHTML = `
+          <div class="node-top">
+            <span class="node-meta-left"><i class="state-dot ${dot}"></i><span>${no.noCargaHoraria}h</span></span>
+            <span style="display:flex; gap:4px; align-items:center;">${direita}</span>
+          </div>
+          <div class="node-title">${esc(no.noNome)}</div>`;
+
+        elementosCards[no.noId] = card;
+        habilitarArrastoESelecao(card, no);
+        card.addEventListener("pointerenter", () => { hoverId = no.noId; atualizarDestaque(); });
+        card.addEventListener("pointerleave", () => { hoverId = null; atualizarDestaque(); });
+        layer.appendChild(card);
+      });
+      atualizarDestaque();
+    }
+
+    // ───────── Ligações ─────────
+    function desenharArestas() {
+      const svg = $("edges-layer");
+      const NS = "http://www.w3.org/2000/svg";
+      svg.setAttribute("width", layoutBounds.width);
+      svg.setAttribute("height", layoutBounds.height);
+      svg.innerHTML = "";
+      edgeEls = [];
+      if (!modelo) return;
+
+      const defs = document.createElementNS(NS, "defs");
+      [["muted", "#b6c2d0"], ["crit", "#f59e0b"], ["anc", "#2563eb"], ["desc", "#0d9488"]].forEach(([id, cor]) => {
+        const mk = document.createElementNS(NS, "marker");
+        mk.setAttribute("id", "seta-" + id);
+        mk.setAttribute("markerWidth", "8"); mk.setAttribute("markerHeight", "8");
+        mk.setAttribute("refX", "7"); mk.setAttribute("refY", "4");
+        mk.setAttribute("orient", "auto"); mk.setAttribute("markerUnits", "userSpaceOnUse");
+        const p = document.createElementNS(NS, "path");
+        p.setAttribute("d", "M 1 1 L 7.5 4 L 1 7 Z");
+        p.setAttribute("fill", cor);
+        mk.appendChild(p);
+        defs.appendChild(mk);
+      });
+      svg.appendChild(defs);
+
+      modelo.arestas.forEach(a => {
+        const pu = posicoes[a.u], pv = posicoes[a.v];
+        if (!pu || !pv) return;
+        const x1 = pu.x + CARD_W, y1 = pu.y + CARD_H / 2;
+        const x2 = pv.x - 2, y2 = pv.y + CARD_H / 2;
+        const dx = Math.max(24, Math.abs(x2 - x1) * 0.5);
+        const path = document.createElementNS(NS, "path");
+        path.setAttribute("d", `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`);
+        path.setAttribute("fill", "none");
+        svg.appendChild(path);
+        edgeEls.push({ ...a, span: (colIdx[a.v] ?? 0) - (colIdx[a.u] ?? 0), el: path });
+      });
+      atualizarDestaque();
+    }
+
+    // Foco (mouse ou seleção): pré-requisitos em azul, dependentes em verde-água, resto apagado
+    function atualizarDestaque() {
+      if (!modelo) return;
+      const foco = hoverId || selecionadoId;
+      const m = modelo;
+      const ancs = foco && m.anc[foco] ? m.anc[foco] : new Set();
+      const descs = foco && m.desc[foco] ? m.desc[foco] : new Set();
+      const ativos = foco ? new Set([foco, ...ancs, ...descs]) : null;
+
+      Object.entries(elementosCards).forEach(([id, el]) => {
+        const feita = ehConcluida(m.mapa[id]);
+        el.classList.toggle("dim", !!ativos && !ativos.has(id) && !feita);
+        el.classList.toggle("selecionado", id === selecionadoId);
+      });
+
+      edgeEls.forEach(e => {
+        let cor = "#b6c2d0", w = 1.3, op = 0.85, mk = "muted";
+        if (foco) {
+          const noAnc = (e.v === foco || ancs.has(e.v)) && ancs.has(e.u);
+          const noDesc = (e.u === foco || descs.has(e.u)) && descs.has(e.v);
+          if (noAnc) { cor = "#2563eb"; w = 2.2; op = 1; mk = "anc"; }
+          else if (noDesc) { cor = "#0d9488"; w = 2.2; op = 1; mk = "desc"; }
+          else op = 0.07;
+        } else if (e.crit) {
+          cor = "#f59e0b"; w = 2.3; op = 1; mk = "crit";
+        } else if (!mostrarConexoes) {
+          op = 0;
+        } else if (e.span > 1) {
+          w = 1; op = 0.38;
+        }
+        e.el.setAttribute("stroke", cor);
+        e.el.setAttribute("stroke-width", w);
+        e.el.setAttribute("opacity", op);
+        e.el.setAttribute("marker-end", `url(#seta-${mk})`);
+        if (foco && op === 1) e.el.parentNode.appendChild(e.el);
+      });
+    }
+
+    // ───────── Cartões arrastáveis e seleção ─────────
+    function habilitarArrastoESelecao(card, no) {
+      let arrastando = false, moveu = false;
+      let origX = 0, origY = 0, startX = 0, startY = 0;
+
+      card.addEventListener("pointerdown", e => {
+        e.stopPropagation();
+        arrastando = true; moveu = false;
+        origX = posicoes[no.noId].x; origY = posicoes[no.noId].y;
+        startX = e.clientX; startY = e.clientY;
+        card.setPointerCapture(e.pointerId);
+      });
+      card.addEventListener("pointermove", e => {
+        if (!arrastando) return;
+        const dx = (e.clientX - startX) / zoomLevel;
+        const dy = (e.clientY - startY) / zoomLevel;
+        if (Math.abs(dx) > 3 || Math.abs(dy) > 3) moveu = true;
+        if (!moveu) return;
+        card.classList.add("dragging");
+        posicoes[no.noId].x = Math.max(12, origX + dx);
+        posicoes[no.noId].y = Math.max(42, origY + dy);
+        card.style.left = posicoes[no.noId].x + "px";
+        card.style.top = posicoes[no.noId].y + "px";
+        desenharArestas();
+      });
+      card.addEventListener("pointerup", e => {
+        arrastando = false;
+        card.classList.remove("dragging");
+        card.releasePointerCapture(e.pointerId);
+        if (!moveu) selecionar(selecionadoId === no.noId ? null : no.noId);
+      });
+    }
+
+    function selecionar(id) {
+      selecionadoId = id;
+      atualizarDestaque();
+      renderizarInspetor();
+    }
+
+    function renderizarInspetor() {
+      const box = $("inspector");
+      const no = selecionadoId && modelo && modelo.mapa[selecionadoId];
+      if (!no) { box.style.display = "none"; return; }
+      const m = modelo;
+      const feita = ehConcluida(no);
+      const crit = m.critico.has(no.noId);
+
+      let porque;
+      if (feita) {
+        porque = no.noCategoria === "suposicao"
+          ? "Contada como concluída porque pertence a um semestre anterior ao semestre base. Se não concluiu, marque \"Ainda não\"."
+          : "Disciplina já cumprida.";
+      } else {
+        const sem = no.noSemestrePlanejado;
+        const partes = [];
+        if (no.noCategoria === "cursando") partes.push("Você está cursando esta disciplina.");
+        else if (sem != null) partes.push(`Planejada para o ${sem}º semestre.`);
+        if (crit) partes.push("Está no caminho crítico: se for adiada, o TCC também atrasa.");
+        else if (sem != null && estado.respConclusaoTCC) {
+          const total = estado.respConclusaoTCC - estado.respSemestreRef + 1;
+          const folga = (total - m.down[no.noId] + 1) - (sem - estado.respSemestreRef + 1);
+          partes.push(folga > 0
+            ? `Tem folga de até ${folga} semestre(s) em relação à cadeia de pré-requisitos, desde que a carga horária permita.`
+            : "Sem folga no plano atual: adiar esta disciplina atrasa o TCC.");
+        }
+        if (m.desc[no.noId] && m.desc[no.noId].size > 0) partes.push(`Libera ${m.desc[no.noId].size} disciplina(s) até o TCC.`);
+        porque = partes.join(" ");
+      }
+
+      const rel = id => {
+        const n = estado.respNos.find(x => x.noId === id);
+        if (!n) return "";
+        const f = ehConcluida(n);
+        return `<button type="button" class="rel ${f ? "done" : ""}" data-id="${n.noId}">${f ? "&#10003; " : ""}${esc(n.noNome)}</button>`;
+      };
+      const libera = estado.respNos.filter(n => n.noNoCaminhoTCC && n.noPreRequisitos.includes(no.noId)).map(n => n.noId);
+      const est = no.noEstadoAtual;
+      const ativoFeita = ["ConcluidaConfirmada", "ConcluidaPorSuposicao", "Dispensada"].includes(est);
+      const ativoCurs = est === "EmAndamento";
+
+      box.style.display = "block";
+      box.innerHTML = `
+        <div class="insp-top">
+          <div>
+            <div class="insp-title">${esc(no.noNome)}</div>
+            <div class="insp-badges">
+              <span class="insp-chip">${esc(no.noId)}</span>
+              <span class="insp-chip">${no.noSemestre}º Semestre do PPC • ${no.noCargaHoraria}h</span>
+              ${feita ? '<span class="insp-chip ok">Concluída</span>' : ""}
+              ${crit ? '<span class="insp-chip crit">Gargalo</span>' : ""}
+            </div>
+          </div>
+          <button type="button" class="secondary btn-xs" id="insp-fechar">Fechar</button>
+        </div>
+        <div class="insp-detail">${esc(porque)}</div>
+        <div class="insp-deps">
+          <div class="rel-row"><b>Pré-requisitos:</b> ${no.noPreRequisitos.length ? no.noPreRequisitos.map(rel).join("") : "Nenhum"}</div>
+          <div class="rel-row"><b>Libera:</b> ${libera.length ? libera.map(rel).join("") : "Nenhuma (fim da cadeia)"}</div>
+        </div>
+        <div class="insp-actions">
+          <button type="button" class="${ativoFeita ? "ativo-ConcluidaConfirmada" : ""}" data-est="ConcluidaConfirmada">Já concluí</button>
+          <button type="button" class="${ativoCurs ? "ativo-EmAndamento" : ""}" data-est="EmAndamento">Estou cursando</button>
+          <button type="button" class="${!ativoFeita && !ativoCurs ? "ativo-Pendente" : ""}" data-est="Pendente">Ainda não</button>
+        </div>`;
+
+      $("insp-fechar").onclick = () => selecionar(null);
+      box.querySelectorAll(".rel").forEach(b => b.onclick = () => selecionar(b.dataset.id));
+      box.querySelectorAll(".insp-actions button").forEach(b => b.onclick = () => marcar(no.noId, b.dataset.est));
+    }
+
+    // ───────── Eventos ─────────
+    $("ppc-select").addEventListener("change", recalcular);
+    $("semestre-ref").addEventListener("change", recalcular);
+    $("horas").addEventListener("input", () => { clearTimeout(debounceHoras); debounceHoras = setTimeout(recalcular, 500); });
+    $("horas").addEventListener("change", () => { clearTimeout(debounceHoras); recalcular(); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape") selecionar(null); });
+
+    // Início: já calcula a rota completa a partir do 1º semestre
+    (async function iniciar() {
+      if (await chamar("/api/estado")) await recalcular();
+    })();
+  </script>
+</body>
+</html>
