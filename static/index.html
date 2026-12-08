@@ -1061,20 +1061,62 @@
     }
 
     /* ===== Acréscimos da nova versão ===== */
+    :root { --card-w-novo: 168px; }
     .lane-sub { display: block; font-size: 10px; font-weight: 500; color: var(--text-muted); margin-top: 1px; }
+    .lane-header { line-height: 1.25; pointer-events: auto; cursor: default; }
     .lane-header.base-sem .lane-sub { color: var(--accent-blue); }
-    .lane-header { line-height: 1.25; }
 
     .node-card { height: 58px; }
     .node-card.cat-futuro { border-color: var(--border-medium); background: var(--bg-surface); }
+    .node-card.fora { background: #fafbfc; border-color: #d5dde7; }
+    .node-card.fora .node-title { color: var(--text-secondary); font-weight: 500; }
     .node-card.critico { box-shadow: inset 3px 0 0 #f59e0b, var(--shadow-card); }
     .node-card.critico:hover { box-shadow: inset 3px 0 0 #f59e0b, var(--shadow-float); }
     .node-card.tcc-alvo { border-width: 2px; border-color: var(--text-primary); }
     .node-card.dim { opacity: 0.25; }
     .node-card.dim:hover { opacity: 0.95; }
     .dot-futuro { background: #94a3b8; }
-    .tag-gargalo { font-size: 9.5px; font-weight: 700; color: #b45309; text-transform: uppercase; letter-spacing: .02em; }
+    .tag-adiar { font-size: 9.5px; font-weight: 700; color: #b45309; letter-spacing: .01em; }
     .tag-tcc { font-size: 9px; font-weight: 700; color: #fff; background: var(--text-primary); border-radius: 4px; padding: 1px 5px; letter-spacing: .03em; }
+
+    /* Círculo de marcar concluída direto no cartão */
+    .node-card .chk {
+      width: 17px; height: 17px; padding: 0; border-radius: 50%;
+      border: 1.5px solid var(--border-medium); background: #fff; color: #fff;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 10px; font-weight: 700; line-height: 1; cursor: pointer; flex-shrink: 0;
+    }
+    .node-card .chk:hover { border-color: var(--state-done); background: var(--state-done-soft); }
+    .node-card .chk.done { background: var(--state-done); border-color: var(--state-done); }
+    .node-card .chk.done:hover { background: #059669; }
+    .node-card .chk.assumed { background: var(--state-assumed-soft); border-color: var(--state-assumed); border-style: dashed; color: var(--state-assumed); }
+    .node-card .chk.doing { border-color: var(--accent-blue); background: var(--accent-blue-soft); }
+    .node-card .chk.doing::after { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--accent-blue); }
+
+    /* Alternador de visão no cabeçalho */
+    .view-toggle { display: flex; gap: 2px; padding: 2px; background: var(--bg-subtle); border: 1px solid var(--border-light); border-radius: 8px; }
+    .view-toggle button { height: 26px; padding: 0 10px; border: none; background: transparent; font-size: 11.5px; font-weight: 600; color: var(--text-muted); border-radius: 6px; }
+    .view-toggle button:hover { background: rgba(255,255,255,.7); color: var(--text-primary); }
+    .view-toggle button.on { background: #fff; color: var(--accent-blue); box-shadow: var(--shadow-card); }
+
+    /* Dica flutuante (tooltip) */
+    #tip {
+      position: fixed; z-index: 90; max-width: 270px; pointer-events: none;
+      background: #0f172a; color: #f8fafc; font-size: 11.5px; line-height: 1.45; font-weight: 500;
+      padding: 8px 10px; border-radius: 8px; box-shadow: 0 8px 24px rgba(15,23,42,.25);
+      opacity: 0; transform: translateY(3px); transition: opacity .12s ease, transform .12s ease;
+    }
+    #tip.show { opacity: 1; transform: translateY(0); }
+    #tip b { color: #fff; }
+
+    /* Dica de uso no quadro */
+    #dica {
+      position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 26;
+      display: none; align-items: center; gap: 12px;
+      background: var(--bg-surface); border: 1px solid var(--border-medium); border-radius: 9px;
+      box-shadow: var(--shadow-float); padding: 7px 8px 7px 13px; font-size: 11.5px; color: var(--text-secondary);
+    }
+    #dica button { height: 24px; font-size: 11px; padding: 0 9px; }
 
     .insp-actions button.ativo-Pendente { background: var(--bg-subtle); color: var(--text-primary); border-color: #64748b; font-weight: 700; }
     .insp-chip.crit { background: var(--state-assumed-soft); color: #92400e; border-color: var(--state-assumed-border); }
@@ -1084,15 +1126,288 @@
     .rel { font-size: 10.5px; padding: 2px 7px; height: auto; border-radius: 5px; border: 1px solid var(--border-medium); background: #fff; color: var(--text-secondary); font-weight: 500; cursor: pointer; }
     .rel:hover { background: var(--bg-subtle); }
     .rel.done { border-color: var(--state-done-border); color: #065f46; background: var(--state-done-soft); }
-    .hint { font-size: 10.5px; color: var(--text-muted); line-height: 1.35; margin-top: 2px; }
+    .hint { font-size: 10.5px; color: var(--text-muted); line-height: 1.4; margin-top: 4px; }
+    .legend-popover { min-width: 300px; }
+    .legend-row { align-items: flex-start; }
+    .legend-row .legend-swatch { margin-top: 2px; }
     .legend-swatch.crit { border-color: #f59e0b; box-shadow: inset 3px 0 0 #f59e0b; }
-    .legend-line { display: inline-block; width: 22px; border-top: 2.5px solid #f59e0b; flex-shrink: 0; }
+    .legend-line { display: inline-block; width: 14px; border-top: 2.5px solid #f59e0b; margin-top: 7px; flex-shrink: 0; }
+    .alert-box[data-tip], .metric-tile[data-tip], label[data-tip] { cursor: help; }
+
+    /* =====================================================
+       Tema suave: mais respiro, menos bordas, cores calmas
+       ===================================================== */
+    :root {
+      --bg-board: #f6f4f0;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f2efe9;
+      --border-light: #ebe7df;
+      --border-medium: #ddd8ce;
+
+      --text-primary: #2b2f38;
+      --text-secondary: #4b515d;
+      --text-muted: #8d929c;
+
+      --accent-blue: #4f6bed;
+      --accent-blue-hover: #3f58d6;
+      --accent-blue-soft: #f1f4ff;
+      --accent-blue-border: #d5defb;
+
+      --state-done: #74c29d;
+      --state-done-soft: #f1f9f5;
+      --state-done-border: #d3ebdf;
+
+      --state-assumed: #d9a95a;
+      --state-assumed-soft: #fdf8ee;
+      --state-assumed-border: #f1e1bf;
+
+      --state-suggested: #5fbf9f;
+      --state-suggested-soft: #f1faf6;
+      --state-suggested-border: #c6e7da;
+
+      --radius-card: 14px;
+      --radius-ctrl: 10px;
+      --radius-panel: 18px;
+      --ctrl-height: 36px;
+
+      --shadow-card: 0 1px 2px rgba(70, 55, 30, 0.04), 0 2px 8px rgba(70, 55, 30, 0.03);
+      --shadow-float: 0 10px 32px rgba(70, 55, 30, 0.11);
+    }
+
+    * { scrollbar-width: thin; scrollbar-color: #dcd7cc transparent; }
+    body { background: var(--bg-board); }
+
+    /* Cabeçalho */
+    header {
+      background: transparent;
+      border-bottom: none;
+      height: 58px;
+      padding: 0 22px 0 20px;
+    }
+    header h1 { font-size: 15.5px; font-weight: 650; letter-spacing: -0.015em; }
+    .header-sub { font-weight: 400; color: var(--text-muted); }
+    .header-right { gap: 14px; }
+    .tcc-pill { background: transparent; border: none; padding: 0; font-weight: 500; color: var(--text-secondary); gap: 10px; }
+    .tcc-track { width: 64px; height: 4px; background: #e8e4db; }
+    .tcc-fill { background: var(--state-done); }
+
+    button { font-weight: 500; border-radius: var(--radius-ctrl); }
+    button.secondary { background: rgba(255,255,255,.75); border-color: var(--border-light); color: var(--text-secondary); }
+    button.secondary:hover { background: #fff; border-color: var(--border-medium); color: var(--text-primary); }
+    button.btn-xs { border-radius: 9px; height: 28px; padding: 0 11px; }
+
+    .view-toggle { background: #ebe7df; border: none; border-radius: 999px; padding: 3px; gap: 2px; }
+    .view-toggle button { height: 28px; padding: 0 15px; border-radius: 999px; font-weight: 500; color: var(--text-muted); }
+    .view-toggle button:hover { background: transparent; color: var(--text-primary); }
+    .view-toggle button.on { background: #fff; color: var(--text-primary); box-shadow: 0 1px 4px rgba(70,55,30,.12); }
+
+    .legend-popover { border: 1px solid var(--border-light); border-radius: 18px; padding: 16px 18px; gap: 11px; box-shadow: var(--shadow-float); top: 46px; }
+    .legend-row { font-size: 12px; color: var(--text-secondary); line-height: 1.4; }
+    .legend-swatch { border-radius: 5px; }
+
+    /* Menu lateral: sem caixas, só respiro */
+    #main-container { padding: 0 16px 16px 0; }
+    #sidebar { background: transparent; border-right: none; padding: 10px 22px 20px 22px; gap: 30px; width: 312px; }
+    #sidebar.collapsed { margin-left: -312px; }
+    .side-section { border: none; background: transparent; padding: 0; border-radius: 0; }
+    .side-title-row { margin-bottom: 14px; }
+    .side-title { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .09em; color: var(--text-muted); }
+    .side-letter { display: none; }
+    label { font-size: 12px; font-weight: 500; color: var(--text-secondary); margin-bottom: 5px; display: block; }
+    select, input[type="number"], input[type="text"] {
+      height: 38px; padding: 0 12px; font-size: 13px; border: 1px solid var(--border-light);
+      border-radius: 11px; background: #fff; transition: border-color .15s, box-shadow .15s;
+    }
+    select:hover, input:hover { border-color: var(--border-medium); }
+    select:focus, input:focus { border-color: var(--accent-blue-border); box-shadow: 0 0 0 3px rgba(79,107,237,.12); }
+    .grid-2 { gap: 12px; }
+    .hint { color: var(--text-muted); font-size: 11px; line-height: 1.5; margin-top: 8px; }
+
+    .route-metrics { gap: 10px; margin-bottom: 12px; }
+    .metric-tile { background: #fff; border: 1px solid var(--border-light); border-radius: 16px; padding: 13px 15px; box-shadow: none; }
+    .metric-tile.primary { background: var(--accent-blue-soft); border-color: var(--accent-blue-border); }
+    .metric-k { font-size: 10.5px; font-weight: 500; letter-spacing: .03em; text-transform: none; color: var(--text-muted); }
+    .metric-v { font-size: 21px; font-weight: 600; letter-spacing: -0.02em; color: var(--text-primary); margin: 3px 0 2px; }
+    .metric-tile.primary .metric-v { color: var(--accent-blue); }
+    .metric-s { font-size: 11px; color: var(--text-muted); line-height: 1.35; }
+
+    .alert-box { border: none; border-radius: 14px; padding: 11px 14px; font-size: 12px; line-height: 1.5; box-shadow: none; }
+    .alert-ok   { background: var(--state-done-soft); color: #2f6b50; }
+    .alert-warn { background: var(--state-assumed-soft); color: #8a5a12; }
+    .alert-err  { background: #fdf1f0; color: #a3403a; }
+    .alert-diff { background: var(--accent-blue-soft); color: #36489e; }
+
+    /* Quadro: uma folha branca e suave */
+    #board-area {
+      background-color: #fffefd;
+      background-image: radial-gradient(#ece8df 1px, transparent 1px);
+      background-size: 28px 28px;
+      border: 1px solid var(--border-light);
+      border-radius: 22px;
+    }
+
+    .lane-col { border-right: none; }
+    .lane-header {
+      margin: 12px 0 0 calc(var(--lane-gap, 76px) / 2);
+      text-align: left; background: transparent; border: none; border-radius: 0; box-shadow: none;
+      padding: 0 2px 9px; border-bottom: 1px solid var(--border-light);
+      font-size: 12px; font-weight: 600; color: var(--text-secondary);
+    }
+    .lane-header.base-sem { background: transparent; color: var(--accent-blue); border-bottom-color: var(--accent-blue-border); }
+    .lane-sub { font-weight: 400; font-size: 10.5px; color: var(--text-muted); margin-top: 2px; }
+    .lane-header.base-sem .lane-sub { color: #8a9bf0; }
+
+    /* Cartões */
+    .node-card {
+      border: 1px solid var(--border-light); background: #fff; border-radius: 14px;
+      padding: 8px 12px 9px; box-shadow: var(--shadow-card);
+      transition: transform .18s ease, box-shadow .18s ease, opacity .2s ease, border-color .2s ease;
+    }
+    .node-card:hover { transform: translateY(-1px); box-shadow: 0 8px 22px rgba(70,55,30,.10); }
+    .node-top { font-size: 10.5px; font-weight: 500; color: var(--text-muted); }
+    .node-card { justify-content: flex-start; }
+    .node-top { margin-bottom: 4px; }
+    .node-title { font-size: 12px; font-weight: 500; line-height: 1.3; color: var(--text-primary); flex-shrink: 0; }
+
+    .node-card.cat-cumprida { background: #f6faf7; border-color: #dcece3; }
+    .node-card.cat-cumprida .node-title { color: #627f70; }
+    .node-card.cat-suposicao { background: #fbf9f4; border: 1px dashed #e6dac0; }
+    .node-card.cat-suposicao .node-title { color: #85795f; }
+    .node-card.cat-sugerida { background: #f3faf6; border-color: #c6e7da; }
+    .node-card.cat-cursando { background: #f4f6ff; border-color: #d3dbfb; }
+    .node-card.cat-futuro { background: #fff; border-color: var(--border-light); }
+    .node-card.fora { background: #fcfbf8; border-color: #efebe3; }
+    .node-card.fora .node-title { color: #6b7080; }
+    .node-card.critico { border-color: #f0d6a2; box-shadow: var(--shadow-card); }
+    .node-card.critico:hover { box-shadow: 0 8px 22px rgba(70,55,30,.10); }
+    .node-card.tcc-alvo { border-width: 1.5px; border-color: #3b4252; }
+    .node-card.selecionado { border-color: var(--accent-blue); box-shadow: 0 0 0 4px rgba(79,107,237,.13), 0 8px 22px rgba(70,55,30,.10); }
+
+    .state-dot { width: 7px; height: 7px; }
+    .dot-cumprida { background: #8cc9a9; }
+    .dot-suposicao { background: #e2bd74; }
+    .dot-sugerida { background: #5fbf9f; }
+    .dot-cursando { background: #6f88f3; }
+    .dot-futuro { background: #d2cdc2; }
+
+    .tag-adiar { background: #fdf2d9; color: #94620f; padding: 1px 7px; border-radius: 999px; font-size: 9.5px; font-weight: 600; }
+    .tag-tcc { background: #3b4252; border-radius: 999px; padding: 1px 8px; font-weight: 600; }
+    .node-card .chk { width: 17px; height: 17px; border-color: #d6d1c6; }
+    .node-card .chk:hover { border-color: var(--state-done); background: var(--state-done-soft); }
+
+    .legend-swatch.crit { box-shadow: none; border-color: #f0d6a2; background: #fffcf5; }
+    .legend-line { border-top: 2px solid #e8b455; }
+
+    /* Barra de ferramentas e inspetor flutuantes */
+    .board-toolbar { bottom: 18px; right: 18px; border: 1px solid var(--border-light); border-radius: 999px; padding: 4px; box-shadow: var(--shadow-float); background: rgba(255,255,255,.96); }
+    .board-toolbar button { height: 30px; padding: 0 13px; border-radius: 999px; font-weight: 500; color: var(--text-secondary); }
+    .board-toolbar button:hover { background: var(--bg-subtle); }
+    .board-toolbar button.active-tool { background: var(--accent-blue-soft); color: var(--accent-blue); }
+
+    #inspector { bottom: 18px; left: 18px; border: 1px solid var(--border-light); border-radius: 20px; padding: 17px 20px 18px; box-shadow: 0 14px 40px rgba(70,55,30,.13); }
+    .insp-title { font-size: 14.5px; font-weight: 600; letter-spacing: -0.01em; }
+    .insp-badges { gap: 6px; margin-top: 7px; }
+    .insp-chip { background: var(--bg-subtle); border: none; color: var(--text-secondary); border-radius: 999px; padding: 3px 10px; font-weight: 500; }
+    .insp-chip.ok { background: var(--state-done-soft); color: #2f6b50; }
+    .insp-chip.crit { background: #fdf2d9; color: #94620f; }
+    .insp-detail { color: var(--text-secondary); line-height: 1.6; margin-top: 11px; font-size: 12.5px; }
+    .rel { border: 1px solid var(--border-light); border-radius: 999px; padding: 3px 10px; background: #fff; }
+    .rel:hover { background: var(--bg-subtle); }
+    .rel.done { background: var(--state-done-soft); border-color: var(--state-done-border); color: #2f6b50; }
+    #inspector .insp-actions { gap: 8px; margin-top: 14px; }
+    #inspector .insp-actions button { height: 32px; padding: 0 16px; border-radius: 999px; background: #fff; color: var(--text-secondary); border: 1px solid var(--border-light); font-weight: 500; }
+    #inspector .insp-actions button:hover { background: var(--bg-subtle); }
+    #inspector .insp-actions button.ativo-ConcluidaConfirmada { background: var(--state-done-soft); border-color: var(--state-done-border); color: #2f6b50; font-weight: 600; }
+    #inspector .insp-actions button.ativo-EmAndamento { background: var(--accent-blue-soft); border-color: var(--accent-blue-border); color: var(--accent-blue); font-weight: 600; }
+    #inspector .insp-actions button.ativo-Pendente { background: var(--bg-subtle); border-color: var(--border-medium); color: var(--text-primary); font-weight: 600; }
+
+    #dica { border: 1px solid var(--border-light); border-radius: 16px; padding: 9px 10px 9px 16px; box-shadow: var(--shadow-float); color: var(--text-secondary); }
+    #toast { background: #2f3440; border-radius: 14px; box-shadow: 0 10px 30px rgba(40,35,25,.25); font-weight: 500; }
+    #tip { background: #2f3440; border-radius: 12px; padding: 9px 12px; }
+
+    /* =====================================================
+       Menu enxuto, optativas e movimento
+       ===================================================== */
+    #sidebar { width: 276px; padding: 14px 26px 24px 26px; gap: 34px; }
+    #sidebar.collapsed { margin-left: -276px; }
+    .ppc-nome { font-size: 11.5px; line-height: 1.45; color: var(--text-muted); }
+
+    .ctrl-bloco { display: flex; flex-direction: column; gap: 12px; }
+    .ctrl { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .ctrl-label { font-size: 12.5px; color: var(--text-secondary); cursor: help; }
+    .stepper { display: flex; align-items: center; background: #fff; border: 1px solid var(--border-light); border-radius: 999px; padding: 3px; }
+    .stepper button { width: 28px; height: 28px; padding: 0; border: none; border-radius: 50%; background: transparent; color: var(--text-secondary); font-size: 16px; line-height: 1; }
+    .stepper button:hover { background: var(--bg-subtle); color: var(--text-primary); }
+    .stepper .v { min-width: 84px; text-align: center; font-size: 12.5px; font-weight: 500; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+
+    .resultado { min-height: 96px; }
+    .res-k { font-size: 10.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px; }
+    .res-v { font-size: 27px; font-weight: 600; letter-spacing: -0.025em; line-height: 1.1; color: var(--text-primary); }
+    .res-s { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-secondary); margin-top: 10px; line-height: 1.4; cursor: help; }
+    .res-linha { font-size: 12px; color: var(--text-muted); margin-top: 7px; cursor: help; }
+    .pt { flex-shrink: 0; width: 7px; height: 7px; border-radius: 50%; background: var(--state-done); }
+    .pt.warn { background: #e2bd74; }
+    .pt.erro { background: #e08a84; }
+    .link-btn { display: block; margin-top: 14px; height: auto; padding: 0; border: none; background: none; color: var(--text-muted); font-size: 11.5px; font-weight: 500; text-decoration: underline; text-decoration-color: var(--border-medium); text-underline-offset: 3px; }
+    .link-btn:hover { background: none; color: var(--accent-blue); }
+
+    .opt-bloco { border-top: 1px solid var(--border-light); padding-top: 22px; }
+    .opt-resumo { font-size: 11.5px; color: var(--text-muted); margin-top: 8px; line-height: 1.5; }
+    .opt-dica { margin-top: 2px; }
+    .opt-aviso { margin-top: 6px; color: #94620f; }
+    .switch { position: relative; display: inline-block; width: 36px; height: 21px; margin: 0; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+    .slider { position: absolute; inset: 0; background: #ddd8ce; border-radius: 999px; cursor: pointer; transition: background .2s ease; }
+    .slider::before { content: ""; position: absolute; width: 17px; height: 17px; left: 2px; top: 2px; background: #fff; border-radius: 50%; box-shadow: 0 1px 3px rgba(70,55,30,.25); transition: transform .2s ease; }
+    .switch input:checked + .slider { background: var(--accent-blue); }
+    .switch input:checked + .slider::before { transform: translateX(15px); }
+    .switch input:focus-visible + .slider { box-shadow: 0 0 0 3px rgba(79,107,237,.2); }
+
+    /* Optativas */
+    .dot-opt { background: #b497dc; }
+    .node-card.opt { background: #faf7fd; border: 1px dashed #dacaf0; }
+    .node-card.opt .node-title { color: #6b5a86; }
+    .node-card.opt.cat-futuro { border-color: #dacaf0; }
+    .tag-opt { background: #f1eafa; color: #7a5ea8; padding: 1px 7px; border-radius: 999px; font-size: 9.5px; font-weight: 600; }
+    .legend-swatch.opt { border: 1px dashed #dacaf0; background: #faf7fd; }
+    .opt-picker { margin-top: 14px; }
+    .opt-picker input { width: 100%; height: 34px; border-radius: 999px; padding: 0 14px; }
+    .opt-lista { max-height: 132px; overflow-y: auto; margin-top: 8px; display: flex; flex-direction: column; gap: 1px; }
+    .opt-item { display: flex; justify-content: space-between; align-items: center; gap: 14px; height: auto; padding: 7px 12px; border: none; border-radius: 10px; background: transparent; color: var(--text-primary); font-size: 12px; font-weight: 500; text-align: left; }
+    .opt-item small { color: var(--text-muted); font-size: 10.5px; font-weight: 400; white-space: nowrap; }
+    .opt-item:hover:not(:disabled) { background: var(--bg-subtle); }
+    .opt-item.ativo { background: var(--accent-blue-soft); color: var(--accent-blue); }
+    .opt-item:disabled { opacity: .4; cursor: not-allowed; }
+    #inspector { max-height: calc(100% - 110px); overflow-y: auto; width: min(560px, calc(100% - 36px)); }
+
+    /* Movimento: os cartões deslizam em vez de "teleportar" */
+    .node-card {
+      transition: left .75s cubic-bezier(.22,.8,.3,1), top .75s cubic-bezier(.22,.8,.3,1),
+                  transform .18s ease, box-shadow .18s ease, opacity .3s ease, border-color .25s ease, background-color .3s ease;
+    }
+    .node-card.dragging { transition: none; }
+    .node-card.entrando { opacity: 0; transform: scale(.96); }
+    .node-card.saindo { opacity: 0; transform: scale(.95); pointer-events: none; }
+    .node-card.movido { z-index: 6; animation: pulso 1.6s ease-out 1; box-shadow: 0 0 0 3px rgba(79,107,237,.20), 0 14px 30px rgba(70,55,30,.18); }
+    @keyframes pulso {
+      0%   { box-shadow: 0 0 0 0 rgba(79,107,237,.50), 0 14px 30px rgba(70,55,30,.18); }
+      70%  { box-shadow: 0 0 0 14px rgba(79,107,237,0), 0 14px 30px rgba(70,55,30,.18); }
+      100% { box-shadow: 0 0 0 3px rgba(79,107,237,.20), 0 14px 30px rgba(70,55,30,.18); }
+    }
+    #board-area.animando .node-card:not(.movido) { opacity: .45; }
+    #edges-layer { transition: opacity .3s ease; }
+    .lane-header.realce { animation: realce 1.7s ease-out 1; border-radius: 8px; }
+    @keyframes realce { 0% { background: var(--accent-blue-soft); } 100% { background: transparent; } }
+    @media (prefers-reduced-motion: reduce) {
+      .node-card { transition: none; }
+      .node-card.movido, .lane-header.realce { animation: none; }
+    }
 </style>
 </head>
 <body>
   <header>
     <div class="header-left">
-      <button type="button" class="secondary btn-xs" onclick="alternarSidebar()" title="Mostrar ou recolher menu lateral">&#9776; Menu</button>
+      <button type="button" class="secondary btn-xs" onclick="alternarSidebar()" data-tip="Mostrar ou recolher o menu lateral">&#9776;</button>
       <div class="brand-mark">
         <h1>PlanGrad</h1>
         <span id="ppc-header-sub" class="header-sub"></span>
@@ -1100,63 +1415,71 @@
     </div>
 
     <div class="header-right">
-      <div class="tcc-pill" title="Progresso na cadeia de pré-requisitos até o TCC">
-        <span id="tcc-progress-text">TCC: 0/0 • 0h</span>
+      <div class="view-toggle" role="group" aria-label="O que mostrar no quadro">
+        <button type="button" id="vista-tcc" class="on" onclick="mudarVista('tcc')" data-tip="<b>Só até o TCC</b><br>Mostra apenas as disciplinas que são pré-requisito, direto ou indireto, do TCC.">Até o TCC</button>
+        <button type="button" id="vista-curso" onclick="mudarVista('curso')" data-tip="<b>Curso completo</b><br>Mostra todas as disciplinas. As que não levam ao TCC aparecem mais claras e são encaixadas nos semestres com horas livres.">Curso completo</button>
+      </div>
+
+      <div class="tcc-pill" data-tip="Quanto você já cumpriu do que está no quadro.">
+        <span id="tcc-progress-text"></span>
         <div class="tcc-track"><div id="tcc-fill" class="tcc-fill" style="width:0%"></div></div>
       </div>
 
       <button type="button" class="secondary btn-xs" onclick="alternarLegenda()">Legenda</button>
 
       <div id="legend-popover" class="legend-popover">
-        <div class="legend-row"><span class="legend-swatch" style="border-color:var(--state-done); background:#f9fefb;"></span>Concluída (confirmada)</div>
-        <div class="legend-row"><span class="legend-swatch" style="border-color:var(--state-assumed); border-style:dashed; background:#fffdf8;"></span>Concluída por suposição</div>
-        <div class="legend-row"><span class="legend-swatch" style="border-color:var(--state-suggested); background:#fafdfb;"></span>Fazer neste semestre</div>
-        <div class="legend-row"><span class="legend-swatch" style="border-color:var(--accent-blue); background:#f8fbff;"></span>Em andamento</div>
-        <div class="legend-row"><span class="legend-swatch" style="border-color:var(--border-medium);"></span>Semestres seguintes</div>
-        <div class="legend-row"><span class="legend-swatch crit"></span>Gargalo: se atrasar, o TCC atrasa</div>
-        <div class="legend-row"><span class="legend-line"></span>Caminho crítico até o TCC</div>
+        <div class="legend-row"><span class="legend-swatch" style="border-color:var(--state-done); background:#f9fefb;"></span><span>Concluída</span></div>
+        <div class="legend-row"><span class="legend-swatch" style="border-color:var(--state-assumed); border-style:dashed; background:#fffdf8;"></span><span>Concluída por suposição (semestre anterior ao atual)</span></div>
+        <div class="legend-row"><span class="legend-swatch" style="border-color:var(--state-suggested); background:#fafdfb;"></span><span>Fazer neste semestre</span></div>
+        <div class="legend-row"><span class="legend-swatch" style="border-color:var(--accent-blue); background:#f8fbff;"></span><span>Em andamento</span></div>
+        <div class="legend-row"><span class="legend-swatch"></span><span>Semestres seguintes</span></div>
+        <div class="legend-row"><span class="legend-swatch opt"></span><span>Optativa, encaixada no semestre com mais folga</span></div>
+        <div class="legend-row"><span class="legend-swatch crit"></span><span><b>Não adiar</b>: está na sequência mais longa de pré-requisitos até o TCC. Se atrasar, o TCC atrasa.</span></div>
+        <div class="legend-row"><span class="legend-line"></span><span>Caminho crítico: liga as disciplinas que não podem ser adiadas</span></div>
       </div>
     </div>
   </header>
 
   <div id="toast"></div>
+  <div id="tip"></div>
 
   <div id="main-container">
     <aside id="sidebar">
-      <!-- A. Minha simulação -->
-      <section class="side-section">
-        <div class="side-title-row">
-          <h2 class="side-title"><span class="side-letter">A.</span> Minha simulação</h2>
-        </div>
+      <div>
+        <div id="ppc-nome" class="ppc-nome"></div>
+        <select id="ppc-select" style="display:none; margin-top:8px;"></select>
+      </div>
 
-        <div style="margin-bottom:9px;">
-          <label for="ppc-select">Matriz curricular (PPC)</label>
-          <select id="ppc-select"></select>
-        </div>
-
-        <div class="grid-2" style="margin-bottom:4px;">
-          <div>
-            <label for="semestre-ref">Semestre base</label>
-            <select id="semestre-ref"></select>
-          </div>
-          <div>
-            <label for="horas">Limite (h/sem.)</label>
-            <input type="number" id="horas" value="400" min="30" max="600" step="30" />
+      <div class="ctrl-bloco">
+        <div class="ctrl">
+          <span class="ctrl-label" data-tip="Em que semestre você está. Disciplinas dos semestres anteriores contam como concluídas; se alguma ficou para trás, desmarque o círculo dela no quadro.">Estou no</span>
+          <div class="stepper">
+            <button type="button" id="sem-menos" aria-label="Semestre anterior">&#8249;</button>
+            <span class="v" id="sem-valor">1º semestre</span>
+            <button type="button" id="sem-mais" aria-label="Próximo semestre">&#8250;</button>
           </div>
         </div>
-        <div class="hint">Disciplinas de semestres anteriores ao base contam como concluídas. Clique numa disciplina para corrigir.</div>
-      </section>
-
-      <!-- B. Minha rota -->
-      <section class="side-section">
-        <div class="side-title-row">
-          <h2 class="side-title"><span class="side-letter">B.</span> Minha rota até o TCC</h2>
+        <div class="ctrl">
+          <span class="ctrl-label" data-tip="Máximo de carga horária que você quer cursar por semestre. O plano nunca passa desse limite.">Carga por semestre</span>
+          <div class="stepper">
+            <button type="button" id="h-menos" aria-label="Diminuir 30 horas">&minus;</button>
+            <span class="v" id="h-valor">400 h</span>
+            <button type="button" id="h-mais" aria-label="Aumentar 30 horas">+</button>
+          </div>
         </div>
-        <div id="rota-resumo-container"></div>
-      </section>
+      </div>
+
+      <div id="rota-resumo-container" class="resultado"></div>
+
+      <div id="opt-bloco" class="opt-bloco" style="display:none;">
+        <div class="ctrl">
+          <span class="ctrl-label" data-tip="<b>Optativas</b><br>O PPC exige 5 optativas de 60h. Ao ligar, cada uma aparece no quadro já encaixada no semestre mais leve que respeita os pré-requisitos, sem atrasar o TCC.">Incluir optativas</span>
+          <label class="switch"><input type="checkbox" id="opt-liga" /><span class="slider"></span></label>
+        </div>
+        <div id="opt-resumo" class="opt-resumo"></div>
+      </div>
     </aside>
 
-    <!-- Quadro Branco Digital -->
     <main id="board-area">
       <div id="canvas-stage">
         <div id="lane-guides"></div>
@@ -1164,15 +1487,18 @@
         <div id="nodes-layer"></div>
       </div>
 
+      <div id="dica">
+        <span>Clique no círculo de uma disciplina para marcar como concluída ou pendente. A rota se ajusta sozinha.</span>
+        <button type="button" class="secondary" onclick="fecharDica()">Entendi</button>
+      </div>
+
       <div class="board-toolbar" role="toolbar" aria-label="Ferramentas do quadro branco">
-        <button type="button" onclick="ajustarZoom(-0.12)" title="Afastar (Zoom Out)">&minus;</button>
-        <button type="button" id="zoom-indicator" onclick="resetarZoom100()" title="Redefinir zoom para 100%">100%</button>
-        <button type="button" onclick="ajustarZoom(0.12)" title="Aproximar (Zoom In)">+</button>
+        <button type="button" onclick="ajustarZoom(-0.12)" data-tip="Afastar">&minus;</button>
+        <button type="button" id="zoom-indicator" onclick="resetarZoom100()" data-tip="Voltar o zoom para 100%">100%</button>
+        <button type="button" onclick="ajustarZoom(0.12)" data-tip="Aproximar">+</button>
         <div class="toolbar-sep"></div>
-        <button type="button" onclick="enquadrarGrafo()" title="Ajustar zoom para enquadrar toda a rota">Ajustar à tela</button>
-        <button type="button" onclick="centralizarGrafo()" title="Centralizar visualização">Centralizar</button>
-        <div class="toolbar-sep"></div>
-        <button type="button" id="btn-conexoes" class="active-tool" onclick="alternarConexoes()" title="Mostrar ou ocultar as ligações de pré-requisito fora do caminho crítico">Conexões</button>
+        <button type="button" onclick="animarCamera(enquadrarGrafo)" data-tip="Ajusta o zoom para caber tudo na tela">Ajustar</button>
+        <button type="button" id="btn-conexoes" class="active-tool" onclick="alternarConexoes()" data-tip="Mostra ou esconde as linhas de pré-requisito fora do caminho crítico. Passar o mouse numa disciplina sempre mostra as dela.">Conexões</button>
       </div>
 
       <div id="inspector"></div>
@@ -1180,6 +1506,11 @@
   </div>
 
   <script>
+    const OPTATIVAS_BCC = [{"id":"CCB0950","nome":"Análise de Algoritmos","pre":["CCB0901","CCB0921"],"area":""},{"id":"CCB0951","nome":"Arquitetura de Software","pre":["CCB0923","CCB0927"],"area":""},{"id":"CCB0952","nome":"Automação Industrial","pre":[],"area":"bee"},{"id":"CCB0953","nome":"Banco de Dados II","pre":["CCB0939"],"area":""},{"id":"CCB0954","nome":"Cálculo Diferencial e Integral IV","pre":["CCB0931"],"area":"bee"},{"id":"CCB0955","nome":"Circuitos Programáveis","pre":[],"area":"bee"},{"id":"CCB0956","nome":"Controle I","pre":[],"area":"bee"},{"id":"CCB0957","nome":"Controle II","pre":["CCB0956"],"area":"bee"},{"id":"CCB0958","nome":"Desenvolvimento para Dispositivos Móveis","pre":["CCB0901","CCB0915"],"area":""},{"id":"CCB0959","nome":"Desenvolvimento Web II","pre":["CCB0910"],"area":""},{"id":"CCB0960","nome":"Dispositivos Eletrônicos I","pre":[],"area":"bee"},{"id":"CCB0961","nome":"Dispositivos Eletrônicos II","pre":["CCB0960"],"area":"bee"},{"id":"CCB0962","nome":"Eletromagnetismo","pre":["CCB0931","CCB0971"],"area":"bee"},{"id":"CCB0963","nome":"Eletrônica Básica","pre":[],"area":""},{"id":"CCB0964","nome":"Engenharia de Software II","pre":["CCB0927"],"area":""},{"id":"CCB0965","nome":"Equações Diferenciais Ordinárias","pre":["CCB0925"],"area":""},{"id":"CCB0966","nome":"Espanhol Básico","pre":[],"area":""},{"id":"CCB0967","nome":"Estruturas Algébricas I","pre":["CCB0912"],"area":""},{"id":"CCB0968","nome":"Estruturas Algébricas II","pre":["CCB0912"],"area":""},{"id":"CCB0969","nome":"Estruturas de Arquivos","pre":["CCB0928"],"area":""},{"id":"CCB0970","nome":"Física I","pre":["CCB0913"],"area":"bee"},{"id":"CCB0971","nome":"Física II","pre":["CCB0970"],"area":"bee"},{"id":"CCB0972","nome":"Gerência de Redes","pre":["CCB0935"],"area":""},{"id":"CCB0973","nome":"Gestão de Equipes","pre":[],"area":""},{"id":"CCB0974","nome":"Gestão de Projetos de TI","pre":[],"area":""},{"id":"CCB0975","nome":"Gestão de Tecnologia da Informação","pre":[],"area":""},{"id":"CCB0976","nome":"Informática na Educação","pre":[],"area":""},{"id":"CCB0977","nome":"Inglês Básico III","pre":["CCB0920"],"area":""},{"id":"CCB0978","nome":"Inglês Aplicado","pre":["CCB0977"],"area":""},{"id":"CCB0979","nome":"Inteligência Artificial","pre":["CCB0912","CCB0932"],"area":""},{"id":"CCB0980","nome":"Interação Humano Computador","pre":[],"area":""},{"id":"CCB0981","nome":"Internet das Coisas","pre":["CCB0935"],"area":""},{"id":"CCB0982","nome":"Introdução às Telecomunicações","pre":["CCB0962"],"area":"bee"},{"id":"CCB0983","nome":"Jogo, Brinquedo e Brincadeira","pre":[],"area":"lpc"},{"id":"CCB0984","nome":"Libras","pre":[],"area":"lpc"},{"id":"CCB0985","nome":"Métodos Formais","pre":["CCB0929"],"area":""},{"id":"CCB0986","nome":"Microcontroladores","pre":["CCB0901"],"area":"bee"},{"id":"CCB0987","nome":"Modelagem Matemática","pre":["CCB0931","CCB0932"],"area":""},{"id":"CCB0988","nome":"Padrões de Projeto","pre":["CCB0923"],"area":""},{"id":"CCB0989","nome":"Pesquisa Operacional","pre":["CCB0901","CCB0916"],"area":""},{"id":"CCB0990","nome":"Processamento Digital de Imagens","pre":["CCB0901","CCB0954"],"area":""},{"id":"CCB0991","nome":"Processamento Digital de Sinais","pre":["CCB0901","CCB0954"],"area":""},{"id":"CCB0992","nome":"Programação de Alto Desempenho","pre":["CCB0936"],"area":""},{"id":"CCB0993","nome":"Programação de Jogos Digitais","pre":["CCB0901","CCB0925","CCB0970"],"area":""},{"id":"CCB0994","nome":"Relações Interpessoais e Desenvolvimento Humano","pre":[],"area":""},{"id":"CCB0995","nome":"Segurança Computacional","pre":["CCB0901","CCB0930"],"area":""},{"id":"CCB0996","nome":"Sequências e Séries","pre":["CCB0925"],"area":""},{"id":"CCB0997","nome":"Sinais e Sistemas Lineares","pre":["CCB0901","CCB0916","CCB0954"],"area":""},{"id":"CCB0998","nome":"Sistemas Distribuídos","pre":["CCB0935","CCB0936"],"area":""},{"id":"CCB0999","nome":"Sistemas Embarcados","pre":["CCB0935","CCB0936"],"area":""},{"id":"OPT-SOII","nome":"Sistemas Operacionais II","pre":["CCB0936"],"area":""},{"id":"OPT-SWARCH","nome":"Software Architecture","pre":["CCB0920","CCB0923","CCB0927"],"area":""},{"id":"OPT-CONJ","nome":"Teoria dos Conjuntos","pre":["CCB0912"],"area":""},{"id":"OPT-TGA","nome":"Teoria Geral da Administração","pre":[],"area":""},{"id":"OPT-TOPICOS","nome":"Tópicos Especiais em Computação","pre":[],"area":""},{"id":"OPT-VISAO","nome":"Visão Computacional","pre":["CCB0901","CCB0908","CCB0971","CCB0991"],"area":""}];
+    const OPT_POR_ID = Object.fromEntries(OPTATIVAS_BCC.map(o => [o.id, o]));
+    const PPC_COM_OPTATIVAS = "IFC-BLU-BCC-2023";
+    const N_SLOTS = 5;
+
     let estado = null;
     let modelo = null;
     let posicoes = {};
@@ -1191,24 +1522,35 @@
     let hoverId = null;
     let mostrarConexoes = true;
     let toastTimer = null;
-    let debounceHoras = null;
+    let debounceRecalc = null;
+    let dicaFechada = false;
+    let primeiraRenderizacao = true;
+
+    let vista = "tcc";                       // "tcc" | "curso" (só no navegador)
+    let ctl = { sem: 1, horas: 400 };
+    let opt = { ligado: false, slots: Array.from({ length: N_SLOTS }, () => ({ escolha: null, feita: false })) };
+    let movidos = [];                        // disciplinas que acabaram de mudar de lugar
 
     let zoomLevel = 1;
     let panX = 24;
     let panY = 16;
 
-    const CARD_W = 154;
-    const CARD_H = 58;
-    const COL_GAP = 80;
-    const ROW_GAP = 18;
+    const CARD_W = 168;
+    const CARD_H = 70;
+    const COL_GAP = 76;
+    document.documentElement.style.setProperty("--lane-gap", COL_GAP + "px");
+    const ROW_GAP = 14;
     const BOARD_PAD_X = 36;
     const BOARD_TOP_H = 68;
     const BOARD_PAD_Y = 36;
     const MAX_LINHAS_CONCLUIDAS = 10;
+    const SEM_MIN = 1, SEM_MAX = 8, H_MIN = 60, H_MAX = 600, H_PASSO = 30;
 
     const $ = id => document.getElementById(id);
     const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const norm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
     const ehConcluida = n => n.noCategoria === "cumprida" || n.noCategoria === "suposicao";
+    const optAtiva = () => estado && estado.respPPCAtivo.ppcId === PPC_COM_OPTATIVAS;
 
     function aplicarCamera() {
       const stage = document.getElementById("canvas-stage");
@@ -1359,192 +1701,354 @@
       toastTimer = setTimeout(() => el.classList.remove("show"), 3000);
     }
 
-    // ───────── Comunicação ─────────
-    async function chamar(url, corpo, reenquadrar) {
+    // Anima a câmera (zoom e deslocamento) por meio de uma transição curta
+    let camTimer = null;
+    function animarCamera(fn) {
+      const st = $("canvas-stage");
+      st.style.transition = "transform .6s cubic-bezier(.22,.8,.3,1)";
+      fn();
+      clearTimeout(camTimer);
+      camTimer = setTimeout(() => { st.style.transition = ""; }, 700);
+    }
+
+    // ───────── Dicas ao passar o mouse ─────────
+    const tipEl = $("tip");
+    let tipAlvo = null, tipTimer = null;
+    function esconderTip() { clearTimeout(tipTimer); tipAlvo = null; tipEl.classList.remove("show"); }
+    function mostrarTip(el) {
+      tipEl.innerHTML = el.dataset.tip;
+      const r = el.getBoundingClientRect();
+      tipEl.style.left = "0px"; tipEl.style.top = "0px";
+      const w = tipEl.offsetWidth, h = tipEl.offsetHeight;
+      const x = Math.min(window.innerWidth - w - 8, Math.max(8, r.left + r.width / 2 - w / 2));
+      let y = r.bottom + 8;
+      if (y + h > window.innerHeight - 8) y = Math.max(8, r.top - h - 8);
+      tipEl.style.left = x + "px"; tipEl.style.top = y + "px";
+      tipEl.classList.add("show");
+    }
+    document.addEventListener("pointerover", e => {
+      const t = e.target.closest ? e.target.closest("[data-tip]") : null;
+      if (!t) { esconderTip(); return; }
+      if (t === tipAlvo) return;
+      esconderTip();
+      tipAlvo = t;
+      tipTimer = setTimeout(() => mostrarTip(t), 280);
+    });
+    document.addEventListener("pointerdown", esconderTip);
+    document.addEventListener("wheel", esconderTip, { passive: true });
+
+    // ───────── Servidor ─────────
+    async function chamar(url, corpo, opcoes) {
       try {
         const res = await fetch(url, corpo === undefined ? undefined : {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(corpo)
+          method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo)
         });
         if (!res.ok) throw new Error("HTTP " + res.status);
         estado = await res.json();
-        renderizar(reenquadrar);
+        renderizar(opcoes || {});
         return true;
       } catch (e) {
-        mostrarToast("Erro de comunicação com o servidor (" + e.message + ")");
+        mostrarToast("Não consegui falar com o servidor (" + e.message + "). Ele está rodando?");
         return false;
       }
     }
 
     async function recalcular() {
-      const sem = parseInt($("semestre-ref").value, 10) || 1;
-      const horas = Math.min(600, Math.max(30, parseInt($("horas").value, 10) || 400));
       selecionadoId = null;
       $("inspector").style.display = "none";
       await chamar("/api/configurar", {
         reqPPCId: $("ppc-select").value || null,
-        reqSemestreRef: sem,
-        reqLimiteHoras: horas,
+        reqSemestreRef: ctl.sem,
+        reqLimiteHoras: ctl.horas,
         reqModoOferta: "adiantamento"
-      }, true);
+      }, { reenquadrar: true });
     }
+    function agendarRecalculo() { clearTimeout(debounceRecalc); debounceRecalc = setTimeout(recalcular, 380); }
+
+    async function resetarTudo() {
+      opt.slots.forEach(s => { s.escolha = null; s.feita = false; });
+      await recalcular();
+    }
+
+    function mudarVista(v) {
+      if (vista === v) return;
+      vista = v;
+      renderizar({ reenquadrar: true });
+    }
+
+    // Todos os pré-requisitos (diretos e indiretos) de uma disciplina, em todo o curso
+    function ancestraisDe(id) {
+      const mapa = Object.fromEntries(estado.respNos.map(n => [n.noId, n]));
+      const vistos = new Set();
+      const pilha = [...(mapa[id] ? mapa[id].noPreRequisitos : [])];
+      while (pilha.length) {
+        const x = pilha.pop();
+        if (vistos.has(x) || !mapa[x]) continue;
+        vistos.add(x);
+        pilha.push(...mapa[x].noPreRequisitos);
+      }
+      return [...vistos].map(i => mapa[i]);
+    }
+
+    function nomeDe(id) { const n = (modelo && modelo.porId[id]) || null; return n ? n.noNome : id; }
 
     async function marcar(id, novoEstado) {
-      const ok = await chamar("/api/editar", { reqCodigo: id, reqEstado: novoEstado }, false);
-      if (!ok) return;
-      const d = estado.respDiffAnterior;
-      if (d && d.diffSuposicoesQuebradas.length > 0) {
-        const q = d.diffSuposicoesQuebradas;
-        mostrarToast(q.length + " disciplina(s) voltaram a pendente por dependerem dessa: " + q.slice(0, 3).join(", ") + (q.length > 3 ? "..." : ""));
-      } else if (d && /alterada|antecipada/.test(d.diffResumo)) {
-        mostrarToast(d.diffResumo);
+      const nome = nomeDe(id);
+      let faltando = [];
+      let ok;
+      if (novoEstado === "ConcluidaConfirmada") {
+        faltando = ancestraisDe(id).filter(n => !ehConcluida(n)).map(n => n.noId);
+        movidos = [id, ...faltando];
+        ok = faltando.length > 0
+          ? await chamar("/api/editar-lote", { reqCodigosLote: [id, ...faltando], reqEstadoLote: "ConcluidaConfirmada" })
+          : await chamar("/api/editar", { reqCodigo: id, reqEstado: novoEstado });
+      } else {
+        movidos = [id];
+        ok = await chamar("/api/editar", { reqCodigo: id, reqEstado: novoEstado });
       }
+      if (!ok) { movidos = []; return; }
+      const q = estado.respDiffAnterior ? estado.respDiffAnterior.diffSuposicoesQuebradas : [];
+      let msg = descreverMovimento(id);
+      if (faltando.length) msg += ` (${faltando.length} pré-requisito(s) dela também foram marcados)`;
+      else if (q.length) msg += `. ${q.length} disciplina(s) dependentes voltaram a pendente`;
+      mostrarToast(msg);
     }
 
-    // ───────── Análise do grafo (somente a cadeia do TCC) ─────────
-    function analisar(est) {
-      const cadeia = est.respNos.filter(n => n.noNoCaminhoTCC);
-      const mapa = {};
-      cadeia.forEach(n => { mapa[n.noId] = n; });
-      const restantes = cadeia.filter(n => !ehConcluida(n));
-      const rest = new Set(restantes.map(n => n.noId));
+    function descreverMovimento(id) {
+      const n = modelo.mapa[id];
+      if (!n) return "";
+      if (ehConcluida(n)) return `${n.noNome} foi para Concluídas`;
+      if (n.noCategoria === "cursando") return `${n.noNome} está em andamento`;
+      return n.noSemestrePlanejado != null
+        ? `${n.noNome} voltou para o ${n.noSemestrePlanejado}º semestre`
+        : `${n.noNome} voltou a pendente`;
+    }
 
+    function alternarConcluida(id) {
+      const n = modelo.mapa[id];
+      if (!n) return;
+      if (n.opt) {
+        opt.slots[n.slotIdx].feita = !opt.slots[n.slotIdx].feita;
+        movidos = [id];
+        renderizar({});
+        mostrarToast(descreverMovimento(id));
+        return;
+      }
+      marcar(id, ehConcluida(n) ? "Pendente" : "ConcluidaConfirmada");
+    }
+
+    function fecharDica() { dicaFechada = true; $("dica").style.display = "none"; }
+
+    // ───────── Análise: grafo, caminho crítico e encaixe de disciplinas extras ─────────
+    function analisar(est) {
+      const base = est.respSemestreRef, limite = est.respLimiteHoras;
+      const fimTCC = est.respConclusaoTCC || base;
+      const todas = vista === "curso";
+
+      const nos = est.respNos.map(n => ({ ...n }));
+      const porId = Object.fromEntries(nos.map(n => [n.noId, n]));
+      const cadeia = nos.filter(n => n.noNoCaminhoTCC);
+      const mostradas = (todas ? nos : cadeia).slice();
+      const emMostradas = new Set(mostradas.map(n => n.noId));
+
+      // Carga já planejada por semestre
+      const carga = {};
+      const somar = (s, h) => { carga[s] = (carga[s] || 0) + h; };
+      mostradas.forEach(n => { if (!ehConcluida(n) && n.noSemestrePlanejado != null) somar(n.noSemestrePlanejado, n.noCargaHoraria); });
+
+      const slotsPorId = {};
+      const semDe = id => {
+        const n = porId[id] || slotsPorId[id];
+        if (!n || ehConcluida(n)) return -1;
+        return n.noSemestrePlanejado;
+      };
+      const colocar = (it, estrategia) => {
+        const anteriores = it.noPreRequisitos.map(semDe).filter(x => x != null);
+        const min = Math.max(base, 1 + Math.max(-1, ...anteriores));
+        const usados = Object.keys(carga).map(Number);
+        const H = Math.max(fimTCC, min, ...usados);
+        const cabe = s => (carga[s] || 0) + it.noCargaHoraria <= limite;
+        let alvo = null;
+        if (estrategia === "balanceada") {
+          let melhor = Infinity;
+          for (let s = min; s <= H; s++) if (cabe(s) && (carga[s] || 0) < melhor) { melhor = carga[s] || 0; alvo = s; }
+        } else {
+          for (let s = min; s <= H; s++) if (cabe(s)) { alvo = s; break; }
+        }
+        if (alvo == null) { alvo = H + 1; while (!cabe(alvo)) alvo++; }
+        it.noSemestrePlanejado = alvo;
+        somar(alvo, it.noCargaHoraria);
+      };
+      const agendar = (itens, estrategia) => {
+        const pend = [...itens];
+        let guarda = 0;
+        while (pend.length && guarda++ < 1000) {
+          const i = pend.findIndex(it => it.noPreRequisitos.every(p => semDe(p) != null));
+          colocar(pend.splice(i < 0 ? 0 : i, 1)[0], estrategia);
+        }
+      };
+
+      // Curso completo: o que não leva ao TCC entra nas horas livres, o mais cedo possível
+      if (todas) {
+        const outras = mostradas.filter(n => !ehConcluida(n) && n.noSemestrePlanejado == null)
+          .sort((a, b) => a.noSemestre - b.noSemestre || a.noNome.localeCompare(b.noNome));
+        agendar(outras, "cedo");
+      }
+
+      // Optativas: cada uma vai para o semestre mais leve em que os pré-requisitos já estão cumpridos
+      let avisosOpt = [];
+      if (opt.ligado && optAtiva()) {
+        const eleParaSlot = {};
+        opt.slots.forEach((s, i) => { if (s.escolha) eleParaSlot[s.escolha] = "OPT:" + i; });
+
+        const slots = opt.slots.map((s, i) => {
+          const e = s.escolha ? OPT_POR_ID[s.escolha] : null;
+          const pre = [];
+          if (e) e.pre.forEach(p => {
+            if (OPT_POR_ID[p]) { if (eleParaSlot[p]) pre.push(eleParaSlot[p]); else avisosOpt.push(`${e.nome} precisa de ${OPT_POR_ID[p].nome}`); }
+            else if (porId[p]) pre.push(p);
+          });
+          const nodo = {
+            noId: "OPT:" + i, noNome: e ? e.nome : `Optativa ${i + 1}`, noSemestre: 99, noCargaHoraria: 60,
+            noPreRequisitos: pre, noEstadoAtual: s.feita ? "ConcluidaConfirmada" : "Pendente",
+            noCategoria: s.feita ? "cumprida" : "futuro", noNoCaminhoTCC: false, noSemestrePlanejado: null,
+            opt: true, slotIdx: i, escolha: s.escolha, noDetalhe: "", noMotivos: []
+          };
+          slotsPorId[nodo.noId] = nodo;
+          return nodo;
+        });
+
+        // Pré-requisitos obrigatórios que ainda não estão no quadro entram como "extras"
+        const extras = [];
+        const addExtra = id => {
+          const n = porId[id];
+          if (!n || ehConcluida(n) || emMostradas.has(id)) return;
+          n.extra = true; emMostradas.add(id);
+          n.noPreRequisitos.forEach(addExtra);
+          extras.push(n); mostradas.push(n);
+        };
+        slots.forEach(sl => { if (sl.noCategoria !== "cumprida") sl.noPreRequisitos.forEach(p => { if (!p.startsWith("OPT:")) addExtra(p); }); });
+        agendar(extras.sort((a, b) => a.noSemestre - b.noSemestre), "cedo");
+        agendar(slots.filter(s => s.noCategoria !== "cumprida"), "balanceada");
+        mostradas.push(...slots);
+      }
+
+      // Grafo das pendentes visíveis
+      const restantes = mostradas.filter(n => !ehConcluida(n));
+      const rest = new Set(restantes.map(n => n.noId));
+      const mapaVis = Object.fromEntries(mostradas.map(n => [n.noId, n]));
       const prereqs = {}, deps = {};
       restantes.forEach(n => { prereqs[n.noId] = n.noPreRequisitos.filter(p => rest.has(p)); deps[n.noId] = []; });
       restantes.forEach(n => prereqs[n.noId].forEach(p => deps[p].push(n.noId)));
-
-      const up = {}, down = {};
-      const calcUp = id => up[id] ?? (up[id] = 1 + Math.max(0, ...prereqs[id].map(calcUp)));
-      const calcDown = id => down[id] ?? (down[id] = 1 + Math.max(0, ...deps[id].map(calcDown)));
-      restantes.forEach(n => { calcUp(n.noId); calcDown(n.noId); });
-
-      const cadeiaMax = restantes.length ? Math.max(...restantes.map(n => up[n.noId] + down[n.noId] - 1)) : 0;
-      const critico = new Set(restantes.filter(n => up[n.noId] + down[n.noId] - 1 === cadeiaMax).map(n => n.noId));
-
       const anc = {}, desc = {};
       const calcAnc = id => anc[id] ?? (anc[id] = new Set(prereqs[id].flatMap(p => [p, ...calcAnc(p)])));
       const calcDesc = id => desc[id] ?? (desc[id] = new Set(deps[id].flatMap(d => [d, ...calcDesc(d)])));
       restantes.forEach(n => { calcAnc(n.noId); calcDesc(n.noId); });
 
-      // Só desenha a ligação u→v quando não existe outro caminho de u até v
-      const arestas = [];
-      restantes.forEach(v => {
-        prereqs[v.noId].forEach(u => {
-          const redundante = prereqs[v.noId].some(w => w !== u && anc[w].has(u));
-          if (!redundante) {
-            arestas.push({ u, v: v.noId, crit: critico.has(u) && critico.has(v.noId) && up[v.noId] === up[u] + 1 });
-          }
-        });
-      });
+      // Caminho crítico: sempre calculado só sobre a cadeia do TCC
+      const restTCC = cadeia.filter(n => !ehConcluida(n));
+      const setTCC = new Set(restTCC.map(n => n.noId));
+      const pC = {}, dC = {};
+      restTCC.forEach(n => { pC[n.noId] = n.noPreRequisitos.filter(p => setTCC.has(p)); dC[n.noId] = []; });
+      restTCC.forEach(n => pC[n.noId].forEach(p => dC[p].push(n.noId)));
+      const up = {}, down = {};
+      const cUp = id => up[id] ?? (up[id] = 1 + Math.max(0, ...pC[id].map(cUp)));
+      const cDown = id => down[id] ?? (down[id] = 1 + Math.max(0, ...dC[id].map(cDown)));
+      restTCC.forEach(n => { cUp(n.noId); cDown(n.noId); });
+      const cadeiaMax = restTCC.length ? Math.max(...restTCC.map(n => up[n.noId] + down[n.noId] - 1)) : 0;
+      const critico = new Set(restTCC.filter(n => up[n.noId] + down[n.noId] - 1 === cadeiaMax).map(n => n.noId));
 
-      const horasRestantes = restantes.reduce((s, n) => s + n.noCargaHoraria, 0);
-      return { cadeia, mapa, restantes, rest, prereqs, deps, up, down, cadeiaMax, critico, anc, desc, arestas, horasRestantes };
+      const arestas = [];
+      restantes.forEach(v => prereqs[v.noId].forEach(u => {
+        const redundante = prereqs[v.noId].some(w => w !== u && anc[w].has(u));
+        if (!redundante) arestas.push({ u, v: v.noId, crit: critico.has(u) && critico.has(v.noId) && up[v.noId] === up[u] + 1 });
+      }));
+
+      const planejados = restantes.map(n => n.noSemestrePlanejado).filter(x => x != null);
+      const cursoFim = Math.max(est.respConclusaoCurso || base, ...(todas || opt.ligado ? planejados : [0]));
+      const horasRestantes = restTCC.reduce((s, n) => s + n.noCargaHoraria, 0);
+      return { todas, porId: { ...porId, ...slotsPorId }, mapa: mapaVis, cadeia, mostradas, restantes, restTCC, prereqs, deps,
+               up, down, cadeiaMax, critico, anc, desc, arestas, horasRestantes, carga, cursoFim, avisosOpt };
     }
 
-    // ───────── Controles e painéis laterais ─────────
+    // ───────── Menu lateral ─────────
     function preencherControles() {
-      const selPPC = $("ppc-select");
-      if (selPPC.options.length === 0) {
+      const sel = $("ppc-select");
+      if (sel.options.length === 0) {
         estado.respPPCsDisponiveis.forEach(p => {
           const o = document.createElement("option");
-          o.value = p.ppcId;
-          o.textContent = `${p.ppcCurso} — ${p.ppcVersao}`;
-          selPPC.appendChild(o);
+          o.value = p.ppcId; o.textContent = `${p.ppcCurso} — ${p.ppcVersao}`; sel.appendChild(o);
         });
       }
-      selPPC.value = estado.respPPCAtivo.ppcId;
-      $("ppc-header-sub").textContent = `${estado.respPPCAtivo.ppcInstituicao} • ${estado.respPPCAtivo.ppcCurso}`;
-
-      const selSem = $("semestre-ref");
-      if (selSem.options.length === 0) {
-        const max = Math.max(8, ...estado.respNos.map(n => n.noSemestre));
-        for (let s = 1; s <= max; s++) {
-          const o = document.createElement("option");
-          o.value = String(s);
-          o.textContent = `${s}º Semestre`;
-          selSem.appendChild(o);
-        }
-      }
-      selSem.value = String(estado.respSemestreRef);
-      if (document.activeElement !== $("horas")) $("horas").value = estado.respLimiteHoras;
+      sel.value = estado.respPPCAtivo.ppcId;
+      sel.style.display = estado.respPPCsDisponiveis.length > 1 ? "block" : "none";
+      $("ppc-nome").textContent = `${estado.respPPCAtivo.ppcCurso} • ${estado.respPPCAtivo.ppcVersao}`;
+      $("ppc-header-sub").textContent = estado.respPPCAtivo.ppcInstituicao;
+      $("sem-valor").textContent = `${ctl.sem}º semestre`;
+      $("h-valor").textContent = `${ctl.horas} h`;
+      $("vista-tcc").className = vista === "tcc" ? "on" : "";
+      $("vista-curso").className = vista === "curso" ? "on" : "";
+      $("opt-bloco").style.display = optAtiva() ? "block" : "none";
+      $("opt-liga").checked = opt.ligado;
     }
 
-    function atualizarProgressoTCC() {
-      const { cadeia } = modelo;
-      const feitas = cadeia.filter(ehConcluida);
-      const total = cadeia.length || 1;
-      const pct = Math.round((feitas.length / total) * 100);
-      const hF = feitas.reduce((s, n) => s + n.noCargaHoraria, 0);
-      const hT = cadeia.reduce((s, n) => s + n.noCargaHoraria, 0);
-      $("tcc-progress-text").textContent = `TCC: ${feitas.length}/${cadeia.length} (${pct}%) • ${hF}/${hT}h`;
+    function atualizarProgresso() {
+      const conj = (modelo.todas ? modelo.mostradas : modelo.cadeia).filter(n => !n.opt);
+      const feitas = conj.filter(ehConcluida);
+      const pct = conj.length ? Math.round((feitas.length / conj.length) * 100) : 0;
+      $("tcc-progress-text").textContent = `${modelo.todas ? "Curso" : "TCC"}: ${feitas.length}/${conj.length} • ${pct}%`;
       $("tcc-fill").style.width = pct + "%";
     }
 
     function editou() {
       const base = estado.respSemestreRef;
-      return estado.respNos.some(n => n.noNoCaminhoTCC && (
+      return opt.slots.some(s => s.escolha || s.feita) || estado.respNos.some(n =>
         ["ConcluidaConfirmada", "EmAndamento", "Dispensada", "Reprovada"].includes(n.noEstadoAtual) ||
-        (n.noSemestre < base && n.noEstadoAtual === "Pendente")));
+        (n.noSemestre < base && n.noEstadoAtual === "Pendente"));
     }
 
     function renderizarResumo() {
       const m = modelo;
       const el = $("rota-resumo-container");
-      if (!estado.respIniciado) { el.innerHTML = `<div class="status-line">Calculando...</div>`; return; }
-
-      const d = estado.respDiffAnterior;
-      const diffHtml = d ? `<div class="alert-box alert-diff"><strong>Alteração na previsão:</strong> ${esc(d.diffResumo)}${
-        d.diffSuposicoesQuebradas.length ? `<br/><em>Suposições invalidadas:</em> ${esc(d.diffSuposicoesQuebradas.join(", "))}.` : ""}</div>` : "";
-      const reset = editou() ? `<button type="button" class="secondary btn-xs" style="width:100%; margin-top:4px;" onclick="recalcular()">Descartar ajustes e restaurar progressão ideal</button>` : "";
-      const nota = `<div class="hint" style="margin-top:6px;">O quadro mostra só as ${m.cadeia.length} disciplinas que levam ao TCC (de ${estado.respNos.length} no curso).</div>`;
-
-      if (m.restantes.length === 0) {
-        el.innerHTML = `${diffHtml}<div class="alert-box alert-ok" style="margin-bottom:0;"><strong>Cadeia do TCC concluída</strong><br/>Todas as disciplinas que levam ao TCC estão cumpridas.</div>${reset}${nota}`;
-        return;
-      }
-
-      const trajeto = estado.respTrajetoTCC || [];
+      if (!estado.respIniciado) { el.innerHTML = ""; return; }
+      const reset = editou() ? `<button type="button" class="link-btn" data-tip="Apaga as suas marcações e escolhas e volta a supor que os semestres anteriores ao atual estão concluídos." onclick="resetarTudo()">Descartar minhas marcações</button>` : "";
       const limite = estado.respLimiteHoras;
-      if (trajeto.length === 0) {
+      const base = estado.respSemestreRef;
+
+      if (m.restTCC.length === 0) {
+        el.innerHTML = `<div class="res-k">Conclusão do TCC</div><div class="res-v">Liberado</div><div class="res-s"><i class="pt"></i>Você já cumpriu tudo o que leva ao TCC</div>${reset}`;
+        return;
+      }
+      if ((estado.respTrajetoTCC || []).length === 0) {
         const maior = m.cadeia.reduce((a, n) => n.noCargaHoraria > a.noCargaHoraria ? n : a, m.cadeia[0]);
-        el.innerHTML = `<div class="alert-box alert-err" style="margin-bottom:0;"><strong>Sem rota possível com ${limite}h por semestre.</strong><br/>${esc(maior.noNome)} tem ${maior.noCargaHoraria}h e não cabe nesse limite. Aumente o limite.</div>${nota}`;
+        el.innerHTML = `<div class="res-k">Conclusão do TCC</div><div class="res-v">Sem rota</div><div class="res-s"><i class="pt erro"></i>${esc(maior.noNome)} tem ${maior.noCargaHoraria}h e não cabe em ${limite}h. Aumente a carga.</div>`;
         return;
       }
 
-      const base = estado.respSemestreRef;
       const fim = estado.respConclusaoTCC;
-      const desb = estado.respDesbloqueioTCC;
-      const qtd = fim ? fim - base + 1 : trajeto.length;
+      const qtd = fim ? fim - base + 1 : 0;
       const minHoras = Math.ceil(m.horasRestantes / limite);
       const minimo = Math.max(m.cadeiaMax, minHoras);
+      const otimo = fim && qtd <= minimo;
+      const dicaOtimo = otimo
+        ? `Nenhuma rota termina antes. A sequência mais longa de pré-requisitos exige ${m.cadeiaMax} semestre(s) e as ${m.horasRestantes}h restantes pedem ${minHoras} com ${limite}h por semestre.`
+        : `O mínimo teórico seria ${minimo} semestre(s): ${m.cadeiaMax} pela sequência de pré-requisitos e ${minHoras} pelo limite de horas. A distribuição das cargas não permite chegar nele.`;
 
-      let otimo = "";
-      if (fim && qtd <= minimo) {
-        otimo = `<div class="alert-box alert-ok"><strong>Menor prazo possível.</strong> A cadeia de pré-requisitos exige ${m.cadeiaMax} semestre(s) e as ${m.horasRestantes}h restantes pedem ${minHoras} com ${limite}h por semestre.</div>`;
-      } else if (fim) {
-        otimo = `<div class="alert-box alert-warn"><strong>Melhor rota encontrada.</strong> O mínimo teórico seria ${minimo} semestre(s) (cadeia de ${m.cadeiaMax}; ${minHoras} pelo limite de horas), mas a distribuição de cargas não chega nele.</div>`;
-      }
-
-      const bloqueadas = m.restantes.filter(n => n.noCategoria === "bloqueada").length;
       el.innerHTML = `
-        ${diffHtml}
-        <div class="route-metrics">
-          <div class="metric-tile primary">
-            <div class="metric-k">Previsão TCC</div>
-            <div class="metric-v">${fim ? fim + "º sem." : "—"}</div>
-            <div class="metric-s">${qtd} semestre(s) a partir do ${base}º</div>
-          </div>
-          <div class="metric-tile">
-            <div class="metric-k">Desbloqueio</div>
-            <div class="metric-v">${desb ? desb + "º sem." : "—"}</div>
-            <div class="metric-s">${m.restantes.length} disc. • ${m.horasRestantes}h restantes</div>
-          </div>
-        </div>
-        ${otimo}
-        <div class="status-line">Rota calculada priorizando o caminho crítico: as disciplinas que mais atrasariam o TCC entram primeiro.</div>
-        ${reset}
-        ${nota}`;
+        <div class="res-k">Conclusão do TCC</div>
+        <div class="res-v" data-tip="Semestre em que você conclui o Trabalho de Conclusão de Curso seguindo esta rota.">${fim ? fim + "º semestre" : "—"}</div>
+        <div class="res-s" data-tip="${esc(dicaOtimo)}"><i class="pt ${otimo ? "" : "warn"}"></i>${otimo ? "Menor prazo possível" : "Melhor rota encontrada"} · ${qtd} semestre${qtd === 1 ? "" : "s"}</div>
+        <div class="res-linha" data-tip="Semestre em que você termina todas as disciplinas${opt.ligado ? ", com as optativas" : ""}${m.todas || opt.ligado ? "" : ". Mostre o curso completo para ver como elas se encaixam"}.">Curso completo no ${m.cursoFim}º semestre</div>
+        ${reset}`;
+    }
+
+    function renderizarOptResumo() {
+      const el = $("opt-resumo");
+      if (!optAtiva() || !opt.ligado) { el.innerHTML = ""; return; }
+      const escolhidas = opt.slots.filter(s => s.escolha).length;
+      const feitas = opt.slots.filter(s => s.feita).length;
+      const avisos = modelo.avisosOpt.length ? `<div class="opt-aviso">${esc(modelo.avisosOpt[0])}. Escolha-a também.</div>` : "";
+      el.innerHTML = `<div>${escolhidas} de ${N_SLOTS} escolhidas${feitas ? ` · ${feitas} concluída(s)` : ""}</div><div class="opt-dica">Clique numa optativa no quadro para escolher qual.</div>${avisos}`;
     }
 
     function alternarConexoes() {
@@ -1558,24 +2062,19 @@
       const m = modelo;
       const base = estado.respSemestreRef;
       const ultimo = estado.respConclusaoTCC;
-      const horasDoSem = Object.fromEntries((estado.respTrajetoTCC || []).map(s => [s.semNumero, s.semHoras]));
-      const stepX = CARD_W + COL_GAP;
-      const stepY = CARD_H + ROW_GAP;
+      const stepX = CARD_W + COL_GAP, stepY = CARD_H + ROW_GAP;
       const lanes = [];
 
-      // Concluídas (agrupadas por semestre do PPC, em até duas colunas)
-      const feitas = m.cadeia.filter(ehConcluida).sort((a, b) => a.noSemestre - b.noSemestre || a.noNome.localeCompare(b.noNome));
+      const feitas = m.mostradas.filter(ehConcluida).sort((a, b) => (a.opt ? 1 : 0) - (b.opt ? 1 : 0) || a.noSemestre - b.noSemestre || a.noNome.localeCompare(b.noNome));
       for (let i = 0; i < feitas.length; i += MAX_LINHAS_CONCLUIDAS) {
         lanes.push({
-          titulo: i === 0 ? "Concluídas" : "Concluídas (cont.)",
-          sub: i === 0 ? `${feitas.length} disciplina(s)` : "",
+          titulo: i === 0 ? "Concluídas" : "Concluídas (cont.)", sub: i === 0 ? `${feitas.length} disciplina(s)` : "", chave: "feitas" + i,
+          tip: "Disciplinas que você já cumpriu. Clique no círculo de uma delas para desfazer.",
           nos: feitas.slice(i, i + MAX_LINHAS_CONCLUIDAS), tipo: "feitas"
         });
       }
 
-      // Semestres planejados
-      const porSem = {};
-      const semPlano = [];
+      const porSem = {}, semPlano = [];
       m.restantes.forEach(n => {
         if (n.noSemestrePlanejado == null) semPlano.push(n);
         else (porSem[n.noSemestrePlanejado] = porSem[n.noSemestrePlanejado] || []).push(n);
@@ -1590,18 +2089,21 @@
         lista.sort((a, b) =>
           (chave(a) - chave(b)) ||
           ((m.critico.has(b.noId) ? 1 : 0) - (m.critico.has(a.noId) ? 1 : 0)) ||
+          ((a.opt ? 1 : 0) - (b.opt ? 1 : 0)) ||
+          ((b.noNoCaminhoTCC ? 1 : 0) - (a.noNoCaminhoTCC ? 1 : 0)) ||
           (a.noSemestre - b.noSemestre) || a.noNome.localeCompare(b.noNome));
         lista.forEach((n, i) => { linha[n.noId] = i; });
-        const h = horasDoSem[s] ?? lista.reduce((t, n) => t + n.noCargaHoraria, 0);
+        const h = m.carga[s] || 0;
+        const agora = s === base;
         lanes.push({
-          titulo: `${s}º Semestre${s === base ? " (agora)" : ""}${s === ultimo ? " • TCC" : ""}`,
-          sub: `${h}h / ${estado.respLimiteHoras}h`, nos: lista, tipo: s === base ? "base" : "plano"
+          titulo: `${s}º semestre${agora ? " (agora)" : ""}${s === ultimo ? " • TCC" : ""}`, sub: `${h}h de ${estado.respLimiteHoras}h`, chave: "s" + s,
+          tip: `${agora ? "Semestre atual: o que cursar agora. " : "Semestre planejado. "}${h}h planejadas de um limite de ${estado.respLimiteHoras}h.${s === ultimo ? " Neste semestre você conclui o TCC." : ""}`,
+          nos: lista, tipo: agora ? "base" : "plano"
         });
       });
-      if (semPlano.length) lanes.push({ titulo: "Sem previsão", sub: "não coube em 24 semestres", nos: semPlano, tipo: "plano" });
+      if (semPlano.length) lanes.push({ titulo: "Sem previsão", sub: "não coube no plano", chave: "sem", tip: "Estas disciplinas não couberam no plano com o limite de horas atual.", nos: semPlano, tipo: "plano" });
 
-      posicoes = {};
-      colIdx = {};
+      posicoes = {}; colIdx = {};
       let maxLinhas = 1;
       lanes.forEach((lane, i) => {
         maxLinhas = Math.max(maxLinhas, lane.nos.length);
@@ -1610,83 +2112,190 @@
           colIdx[n.noId] = i;
         });
       });
-
-      layoutBounds = {
-        width: BOARD_PAD_X * 2 + lanes.length * stepX - COL_GAP,
-        height: BOARD_TOP_H + maxLinhas * stepY - ROW_GAP + BOARD_PAD_Y
-      };
+      layoutBounds = { width: BOARD_PAD_X * 2 + lanes.length * stepX - COL_GAP, height: BOARD_TOP_H + maxLinhas * stepY - ROW_GAP + BOARD_PAD_Y };
 
       $("lane-guides").style.width = layoutBounds.width + "px";
       $("lane-guides").style.height = layoutBounds.height + "px";
       $("lane-guides").innerHTML = lanes.map((lane, i) => {
         const left = BOARD_PAD_X + i * stepX - COL_GAP / 2;
         return `<div class="lane-col" style="left:${left}px; width:${stepX}px; height:${layoutBounds.height}px;">
-          <div class="lane-header ${lane.tipo === "base" ? "base-sem" : ""}" style="width:${CARD_W}px;">${esc(lane.titulo)}<span class="lane-sub">${esc(lane.sub || "\u00a0")}</span></div>
+          <div class="lane-header ${lane.tipo === "base" ? "base-sem" : ""}" style="width:${CARD_W}px;" data-tip="${esc(lane.tip)}">${esc(lane.titulo)}<span class="lane-sub">${esc(lane.sub || "\u00a0")}</span></div>
         </div>`;
       }).join("");
     }
 
-    function renderizar(reenquadrar) {
+    // ───────── Renderização principal ─────────
+    function renderizar(op) {
+      op = op || {};
       if (!estado || !estado.respNos) return;
+      esconderTip();
+      hoverId = null;
       preencherControles();
       modelo = analisar(estado);
-      atualizarProgressoTCC();
+      if (selecionadoId && !modelo.mapa[selecionadoId]) selecionadoId = null;
+      atualizarProgresso();
       renderizarResumo();
+      renderizarOptResumo();
       calcularLayout();
+
+      const edges = $("edges-layer");
+      edges.style.opacity = 0;
       renderizarCards();
       desenharArestas();
-      if (reenquadrar) enquadrarGrafo();
+      setTimeout(() => { edges.style.opacity = 1; }, 520);
+
+      if (op.reenquadrar) { primeiraRenderizacao ? enquadrarGrafo() : animarCamera(enquadrarGrafo); }
+      primeiraRenderizacao = false;
       renderizarInspetor();
+      $("dica").style.display = (!dicaFechada && estado.respIniciado) ? "flex" : "none";
+      destacarMovidos();
     }
 
+    // Faz o cartão que mudou de lugar "pulsar" e leva a câmera até ele se ele sair da tela
+    let movidosTimer = null;
+    function destacarMovidos() {
+      if (!movidos.length) return;
+      const ids = movidos.filter(id => elementosCards[id]);
+      movidos = [];
+      if (!ids.length) return;
+      const board = $("board-area");
+      board.classList.add("animando");
+      ids.forEach(id => elementosCards[id].classList.add("movido"));
+      const alvo = ids[0];
+      const lanes = document.querySelectorAll(".lane-col .lane-header");
+      const lane = lanes[colIdx[alvo]];
+      if (lane) lane.classList.add("realce");
+      revelarCard(alvo);
+      clearTimeout(movidosTimer);
+      movidosTimer = setTimeout(() => {
+        board.classList.remove("animando");
+        ids.forEach(id => elementosCards[id] && elementosCards[id].classList.remove("movido"));
+        if (lane) lane.classList.remove("realce");
+      }, 1700);
+    }
+
+    function revelarCard(id) {
+      const p = posicoes[id];
+      if (!p) return;
+      const W = $("board-area").clientWidth, H = $("board-area").clientHeight;
+      const x = panX + p.x * zoomLevel, y = panY + p.y * zoomLevel;
+      const w = CARD_W * zoomLevel, h = CARD_H * zoomLevel;
+      const mx = 48, topo = 70, fundo = selecionadoId ? 260 : 90;
+      let nx = panX, ny = panY;
+      if (x < mx) nx += mx - x; else if (x + w > W - mx) nx -= (x + w) - (W - mx);
+      if (y < topo) ny += topo - y; else if (y + h > H - fundo) ny -= (y + h) - (H - fundo);
+      if (nx !== panX || ny !== panY) animarCamera(() => { panX = nx; panY = ny; aplicarCamera(); });
+    }
+
+    function classeEstado(no, base) {
+      if (no.opt) return { cat: "cat-futuro opt", dot: "dot-opt", chk: no.noCategoria === "cumprida" ? "done" : "", tip: no.noCategoria === "cumprida" ? "Concluída. Clique para desmarcar." : "Clique para marcar como concluída." };
+      if (no.noCategoria === "cumprida") return { cat: "cat-cumprida", dot: "dot-cumprida", chk: "done", tip: "Concluída. Clique para desmarcar." };
+      if (no.noCategoria === "suposicao") return { cat: "cat-suposicao", dot: "dot-suposicao", chk: "assumed", tip: "Contada como concluída por estar em semestre anterior ao atual. Clique se você não concluiu." };
+      if (no.noCategoria === "cursando") return { cat: "cat-cursando", dot: "dot-cursando", chk: "doing", tip: "Em andamento. Clique para marcar como concluída." };
+      if (no.noSemestrePlanejado === base) return { cat: "cat-sugerida", dot: "dot-sugerida", chk: "", tip: "Clique para marcar como concluída." };
+      return { cat: "cat-futuro", dot: "dot-futuro", chk: "", tip: "Clique para marcar como concluída." };
+    }
+
+    // Os cartões são reaproveitados entre renderizações: assim eles deslizam até o novo lugar
     function renderizarCards() {
       const layer = $("nodes-layer");
-      layer.innerHTML = "";
-      elementosCards = {};
       const base = estado.respSemestreRef;
       const etapas = new Set(estado.respEtapasTCCIds || []);
+      const ids = new Set(modelo.mostradas.map(n => n.noId));
 
-      modelo.cadeia.forEach(no => {
+      Object.keys(elementosCards).forEach(id => {
+        if (ids.has(id)) return;
+        const el = elementosCards[id];
+        el.classList.add("saindo");
+        setTimeout(() => el.remove(), 320);
+        delete elementosCards[id];
+      });
+
+      modelo.mostradas.forEach(no => {
         const p = posicoes[no.noId];
         if (!p) return;
+        let card = elementosCards[no.noId];
+        const novo = !card;
+        if (novo) {
+          card = document.createElement("div");
+          card.dataset.id = no.noId;
+          card.style.left = p.x + "px";
+          card.style.top = p.y + "px";
+          layer.appendChild(card);
+          elementosCards[no.noId] = card;
+        }
+        const st = classeEstado(no, base);
         const feita = ehConcluida(no);
-        let cat, dot;
-        if (no.noCategoria === "cumprida") { cat = "cat-cumprida"; dot = "dot-cumprida"; }
-        else if (no.noCategoria === "suposicao") { cat = "cat-suposicao"; dot = "dot-suposicao"; }
-        else if (no.noCategoria === "cursando") { cat = "cat-cursando"; dot = "dot-cursando"; }
-        else if (no.noSemestrePlanejado === base) { cat = "cat-sugerida"; dot = "dot-sugerida"; }
-        else { cat = "cat-futuro"; dot = "dot-futuro"; }
-
         const crit = modelo.critico.has(no.noId);
         const alvo = etapas.has(no.noId);
-        const card = document.createElement("div");
-        card.className = ["node-card", cat, crit ? "critico" : "", alvo ? "tcc-alvo" : ""].filter(Boolean).join(" ");
-        card.dataset.id = no.noId;
+        card.className = ["node-card", st.cat, crit ? "critico" : "", alvo ? "tcc-alvo" : "", (!no.noNoCaminhoTCC && !no.opt) ? "fora" : "", novo ? "entrando" : ""].filter(Boolean).join(" ");
         card.style.width = CARD_W + "px";
         card.style.height = CARD_H + "px";
-        card.style.left = p.x + "px";
-        card.style.top = p.y + "px";
-        card.title = `${no.noNome} (${no.noId} • ${no.noCargaHoraria}h)`;
+        if (!novo) { card.style.left = p.x + "px"; card.style.top = p.y + "px"; }
 
-        const direita = feita
-          ? `<span class="node-pill ${no.noCategoria === "cumprida" ? "pill-done" : "pill-assumed"}">${no.noCategoria === "cumprida" ? "&#10003;" : "~"}</span>`
-          : `${crit ? '<span class="tag-gargalo">gargalo</span>' : ""}${alvo ? '<span class="tag-tcc">TCC</span>' : ""}`;
+        let tags = "";
+        if (alvo && !feita) tags += `<span class="tag-tcc" data-tip="<b>Etapa do TCC</b><br>Chegar até aqui é o objetivo da rota.">TCC</span>`;
+        else if (crit) tags += `<span class="tag-adiar" data-tip="<b>Não adiar</b><br>Esta disciplina está na sequência mais longa de pré-requisitos até o TCC. Se ela atrasar um semestre, o TCC também atrasa.">não adiar</span>`;
+        else if (no.opt) tags += `<span class="tag-opt" data-tip="<b>Optativa</b><br>Encaixada no semestre mais leve em que os pré-requisitos já estão cumpridos.">optativa</span>`;
+        else if (no.extra) tags += `<span class="tag-opt" data-tip="Pré-requisito de uma optativa escolhida. Foi incluído para que ela possa ser cursada.">p/ optativa</span>`;
 
         card.innerHTML = `
           <div class="node-top">
-            <span class="node-meta-left"><i class="state-dot ${dot}"></i><span>${no.noCargaHoraria}h</span></span>
-            <span style="display:flex; gap:4px; align-items:center;">${direita}</span>
+            <span class="node-meta-left"><i class="state-dot ${st.dot}"></i><span>${no.noCargaHoraria}h</span></span>
+            <span style="display:flex; gap:5px; align-items:center;">${tags}<button type="button" class="chk ${st.chk}" data-tip="${esc(st.tip)}">${st.chk === "done" ? "&#10003;" : st.chk === "assumed" ? "~" : ""}</button></span>
           </div>
           <div class="node-title">${esc(no.noNome)}</div>`;
 
-        elementosCards[no.noId] = card;
-        habilitarArrastoESelecao(card, no);
-        card.addEventListener("pointerenter", () => { hoverId = no.noId; atualizarDestaque(); });
-        card.addEventListener("pointerleave", () => { hoverId = null; atualizarDestaque(); });
-        layer.appendChild(card);
+        if (novo) requestAnimationFrame(() => requestAnimationFrame(() => card.classList.remove("entrando")));
       });
       atualizarDestaque();
     }
+
+    // Interações dos cartões (delegadas, pois os cartões são reaproveitados)
+    (function interacoesCards() {
+      const layer = $("nodes-layer");
+      let drag = null;
+      layer.addEventListener("pointerdown", e => {
+        if (e.target.closest(".chk")) { e.stopPropagation(); return; }
+        const card = e.target.closest(".node-card");
+        if (!card || !posicoes[card.dataset.id]) return;
+        e.stopPropagation();
+        const id = card.dataset.id;
+        drag = { id, card, moveu: false, ox: posicoes[id].x, oy: posicoes[id].y, sx: e.clientX, sy: e.clientY };
+        card.setPointerCapture(e.pointerId);
+      });
+      layer.addEventListener("pointermove", e => {
+        if (!drag) return;
+        const dx = (e.clientX - drag.sx) / zoomLevel, dy = (e.clientY - drag.sy) / zoomLevel;
+        if (Math.abs(dx) > 3 || Math.abs(dy) > 3) drag.moveu = true;
+        if (!drag.moveu) return;
+        drag.card.classList.add("dragging");
+        posicoes[drag.id].x = Math.max(12, drag.ox + dx);
+        posicoes[drag.id].y = Math.max(42, drag.oy + dy);
+        drag.card.style.left = posicoes[drag.id].x + "px";
+        drag.card.style.top = posicoes[drag.id].y + "px";
+        desenharArestas();
+      });
+      layer.addEventListener("pointerup", e => {
+        if (!drag) return;
+        drag.card.classList.remove("dragging");
+        try { drag.card.releasePointerCapture(e.pointerId); } catch (_) {}
+        if (!drag.moveu) selecionar(selecionadoId === drag.id ? null : drag.id);
+        drag = null;
+      });
+      layer.addEventListener("click", e => {
+        const chk = e.target.closest(".chk");
+        if (!chk) return;
+        e.stopPropagation();
+        alternarConcluida(chk.closest(".node-card").dataset.id);
+      });
+      layer.addEventListener("pointerover", e => {
+        const card = e.target.closest(".node-card");
+        const id = card ? card.dataset.id : null;
+        if (id !== hoverId) { hoverId = id; atualizarDestaque(); }
+      });
+      layer.addEventListener("pointerleave", () => { if (hoverId) { hoverId = null; atualizarDestaque(); } });
+    })();
 
     // ───────── Ligações ─────────
     function desenharArestas() {
@@ -1699,25 +2308,22 @@
       if (!modelo) return;
 
       const defs = document.createElementNS(NS, "defs");
-      [["muted", "#b6c2d0"], ["crit", "#f59e0b"], ["anc", "#2563eb"], ["desc", "#0d9488"]].forEach(([id, cor]) => {
+      [["muted", "#d3cfc4"], ["crit", "#e8b455"], ["anc", "#6f88f3"], ["desc", "#5bbfa5"]].forEach(([id, cor]) => {
         const mk = document.createElementNS(NS, "marker");
         mk.setAttribute("id", "seta-" + id);
         mk.setAttribute("markerWidth", "8"); mk.setAttribute("markerHeight", "8");
         mk.setAttribute("refX", "7"); mk.setAttribute("refY", "4");
         mk.setAttribute("orient", "auto"); mk.setAttribute("markerUnits", "userSpaceOnUse");
         const p = document.createElementNS(NS, "path");
-        p.setAttribute("d", "M 1 1 L 7.5 4 L 1 7 Z");
-        p.setAttribute("fill", cor);
-        mk.appendChild(p);
-        defs.appendChild(mk);
+        p.setAttribute("d", "M 1 1 L 7.5 4 L 1 7 Z"); p.setAttribute("fill", cor);
+        mk.appendChild(p); defs.appendChild(mk);
       });
       svg.appendChild(defs);
 
       modelo.arestas.forEach(a => {
         const pu = posicoes[a.u], pv = posicoes[a.v];
         if (!pu || !pv) return;
-        const x1 = pu.x + CARD_W, y1 = pu.y + CARD_H / 2;
-        const x2 = pv.x - 2, y2 = pv.y + CARD_H / 2;
+        const x1 = pu.x + CARD_W, y1 = pu.y + CARD_H / 2, x2 = pv.x - 2, y2 = pv.y + CARD_H / 2;
         const dx = Math.max(24, Math.abs(x2 - x1) * 0.5);
         const path = document.createElementNS(NS, "path");
         path.setAttribute("d", `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`);
@@ -1728,7 +2334,6 @@
       atualizarDestaque();
     }
 
-    // Foco (mouse ou seleção): pré-requisitos em azul, dependentes em verde-água, resto apagado
     function atualizarDestaque() {
       if (!modelo) return;
       const foco = hoverId || selecionadoId;
@@ -1738,26 +2343,22 @@
       const ativos = foco ? new Set([foco, ...ancs, ...descs]) : null;
 
       Object.entries(elementosCards).forEach(([id, el]) => {
-        const feita = ehConcluida(m.mapa[id]);
-        el.classList.toggle("dim", !!ativos && !ativos.has(id) && !feita);
+        const n = m.mapa[id];
+        el.classList.toggle("dim", !!ativos && !ativos.has(id) && !(n && ehConcluida(n)));
         el.classList.toggle("selecionado", id === selecionadoId);
       });
 
       edgeEls.forEach(e => {
-        let cor = "#b6c2d0", w = 1.3, op = 0.85, mk = "muted";
+        let cor = "#d3cfc4", w = 1.2, op = 0.9, mk = "muted";
         if (foco) {
           const noAnc = (e.v === foco || ancs.has(e.v)) && ancs.has(e.u);
           const noDesc = (e.u === foco || descs.has(e.u)) && descs.has(e.v);
-          if (noAnc) { cor = "#2563eb"; w = 2.2; op = 1; mk = "anc"; }
-          else if (noDesc) { cor = "#0d9488"; w = 2.2; op = 1; mk = "desc"; }
+          if (noAnc) { cor = "#6f88f3"; w = 2; op = 1; mk = "anc"; }
+          else if (noDesc) { cor = "#5bbfa5"; w = 2; op = 1; mk = "desc"; }
           else op = 0.07;
-        } else if (e.crit) {
-          cor = "#f59e0b"; w = 2.3; op = 1; mk = "crit";
-        } else if (!mostrarConexoes) {
-          op = 0;
-        } else if (e.span > 1) {
-          w = 1; op = 0.38;
-        }
+        } else if (e.crit) { cor = "#e8b455"; w = 2; op = 1; mk = "crit"; }
+        else if (!mostrarConexoes) op = 0;
+        else if (e.span > 1) { w = 1; op = 0.45; }
         e.el.setAttribute("stroke", cor);
         e.el.setAttribute("stroke-width", w);
         e.el.setAttribute("opacity", op);
@@ -1766,82 +2367,59 @@
       });
     }
 
-    // ───────── Cartões arrastáveis e seleção ─────────
-    function habilitarArrastoESelecao(card, no) {
-      let arrastando = false, moveu = false;
-      let origX = 0, origY = 0, startX = 0, startY = 0;
-
-      card.addEventListener("pointerdown", e => {
-        e.stopPropagation();
-        arrastando = true; moveu = false;
-        origX = posicoes[no.noId].x; origY = posicoes[no.noId].y;
-        startX = e.clientX; startY = e.clientY;
-        card.setPointerCapture(e.pointerId);
-      });
-      card.addEventListener("pointermove", e => {
-        if (!arrastando) return;
-        const dx = (e.clientX - startX) / zoomLevel;
-        const dy = (e.clientY - startY) / zoomLevel;
-        if (Math.abs(dx) > 3 || Math.abs(dy) > 3) moveu = true;
-        if (!moveu) return;
-        card.classList.add("dragging");
-        posicoes[no.noId].x = Math.max(12, origX + dx);
-        posicoes[no.noId].y = Math.max(42, origY + dy);
-        card.style.left = posicoes[no.noId].x + "px";
-        card.style.top = posicoes[no.noId].y + "px";
-        desenharArestas();
-      });
-      card.addEventListener("pointerup", e => {
-        arrastando = false;
-        card.classList.remove("dragging");
-        card.releasePointerCapture(e.pointerId);
-        if (!moveu) selecionar(selecionadoId === no.noId ? null : no.noId);
-      });
-    }
-
     function selecionar(id) {
       selecionadoId = id;
       atualizarDestaque();
       renderizarInspetor();
+      if (id) revelarCard(id);
     }
+
+    // ───────── Inspetor ─────────
+    function nomesDe(ids) { return ids.map(nomeDe); }
 
     function renderizarInspetor() {
       const box = $("inspector");
       const no = selecionadoId && modelo && modelo.mapa[selecionadoId];
       if (!no) { box.style.display = "none"; return; }
+      return no.opt ? inspetorOptativa(box, no) : inspetorDisciplina(box, no);
+    }
+
+    function relBtn(id) {
+      const n = modelo.porId[id];
+      if (!n) return "";
+      const f = ehConcluida(n);
+      const clicavel = !!modelo.mapa[id];
+      return `<button type="button" class="rel ${f ? "done" : ""}" ${clicavel ? `data-id="${esc(n.noId)}"` : "disabled"}>${f ? "&#10003; " : ""}${esc(n.noNome)}</button>`;
+    }
+
+    function inspetorDisciplina(box, no) {
       const m = modelo;
       const feita = ehConcluida(no);
       const crit = m.critico.has(no.noId);
+      const fora = !no.noNoCaminhoTCC;
 
       let porque;
       if (feita) {
         porque = no.noCategoria === "suposicao"
-          ? "Contada como concluída porque pertence a um semestre anterior ao semestre base. Se não concluiu, marque \"Ainda não\"."
+          ? "Contada como concluída porque pertence a um semestre anterior ao atual. Se não concluiu, marque \"Ainda não\"."
           : "Disciplina já cumprida.";
       } else {
-        const sem = no.noSemestrePlanejado;
-        const partes = [];
+        const sem = no.noSemestrePlanejado, partes = [];
         if (no.noCategoria === "cursando") partes.push("Você está cursando esta disciplina.");
         else if (sem != null) partes.push(`Planejada para o ${sem}º semestre.`);
-        if (crit) partes.push("Está no caminho crítico: se for adiada, o TCC também atrasa.");
-        else if (sem != null && estado.respConclusaoTCC) {
+        if (no.extra) partes.push("Entrou no plano porque é pré-requisito de uma optativa escolhida.");
+        else if (fora) partes.push("Não é pré-requisito do TCC: entra nas horas livres, depois das disciplinas que levam a ele.");
+        else if (crit) partes.push("Está no caminho crítico: se for adiada, o TCC também atrasa.");
+        else if (sem != null && estado.respConclusaoTCC && m.down[no.noId]) {
           const total = estado.respConclusaoTCC - estado.respSemestreRef + 1;
           const folga = (total - m.down[no.noId] + 1) - (sem - estado.respSemestreRef + 1);
-          partes.push(folga > 0
-            ? `Tem folga de até ${folga} semestre(s) em relação à cadeia de pré-requisitos, desde que a carga horária permita.`
-            : "Sem folga no plano atual: adiar esta disciplina atrasa o TCC.");
+          partes.push(folga > 0 ? `Tem folga de até ${folga} semestre(s) em relação aos pré-requisitos do TCC, desde que a carga horária permita.` : "Sem folga no plano atual: adiar esta disciplina atrasa o TCC.");
         }
-        if (m.desc[no.noId] && m.desc[no.noId].size > 0) partes.push(`Libera ${m.desc[no.noId].size} disciplina(s) até o TCC.`);
+        if (m.desc[no.noId] && m.desc[no.noId].size > 0) partes.push(`Libera ${m.desc[no.noId].size} disciplina(s) pendente(s) no quadro.`);
         porque = partes.join(" ");
       }
 
-      const rel = id => {
-        const n = estado.respNos.find(x => x.noId === id);
-        if (!n) return "";
-        const f = ehConcluida(n);
-        return `<button type="button" class="rel ${f ? "done" : ""}" data-id="${n.noId}">${f ? "&#10003; " : ""}${esc(n.noNome)}</button>`;
-      };
-      const libera = estado.respNos.filter(n => n.noNoCaminhoTCC && n.noPreRequisitos.includes(no.noId)).map(n => n.noId);
+      const libera = Object.values(m.porId).filter(n => n.noPreRequisitos.includes(no.noId)).map(n => n.noId);
       const est = no.noEstadoAtual;
       const ativoFeita = ["ConcluidaConfirmada", "ConcluidaPorSuposicao", "Dispensada"].includes(est);
       const ativoCurs = est === "EmAndamento";
@@ -1853,39 +2431,144 @@
             <div class="insp-title">${esc(no.noNome)}</div>
             <div class="insp-badges">
               <span class="insp-chip">${esc(no.noId)}</span>
-              <span class="insp-chip">${no.noSemestre}º Semestre do PPC • ${no.noCargaHoraria}h</span>
+              <span class="insp-chip">${no.noSemestre}º semestre do PPC · ${no.noCargaHoraria}h</span>
               ${feita ? '<span class="insp-chip ok">Concluída</span>' : ""}
-              ${crit ? '<span class="insp-chip crit">Gargalo</span>' : ""}
+              ${crit ? '<span class="insp-chip crit" data-tip="Está na sequência mais longa de pré-requisitos até o TCC. Se atrasar, o TCC atrasa.">Não adiar</span>' : ""}
+              ${fora ? '<span class="insp-chip">Fora da cadeia do TCC</span>' : ""}
             </div>
           </div>
           <button type="button" class="secondary btn-xs" id="insp-fechar">Fechar</button>
         </div>
         <div class="insp-detail">${esc(porque)}</div>
         <div class="insp-deps">
-          <div class="rel-row"><b>Pré-requisitos:</b> ${no.noPreRequisitos.length ? no.noPreRequisitos.map(rel).join("") : "Nenhum"}</div>
-          <div class="rel-row"><b>Libera:</b> ${libera.length ? libera.map(rel).join("") : "Nenhuma (fim da cadeia)"}</div>
+          <div class="rel-row"><b>Pré-requisitos:</b> ${no.noPreRequisitos.length ? no.noPreRequisitos.map(relBtn).join("") : "Nenhum"}</div>
+          <div class="rel-row"><b>Libera:</b> ${libera.length ? libera.map(relBtn).join("") : "Nenhuma disciplina"}</div>
         </div>
         <div class="insp-actions">
-          <button type="button" class="${ativoFeita ? "ativo-ConcluidaConfirmada" : ""}" data-est="ConcluidaConfirmada">Já concluí</button>
-          <button type="button" class="${ativoCurs ? "ativo-EmAndamento" : ""}" data-est="EmAndamento">Estou cursando</button>
-          <button type="button" class="${!ativoFeita && !ativoCurs ? "ativo-Pendente" : ""}" data-est="Pendente">Ainda não</button>
+          <button type="button" class="${ativoFeita ? "ativo-ConcluidaConfirmada" : ""}" data-est="ConcluidaConfirmada" data-tip="Você já foi aprovado. Os pré-requisitos dela também passam a contar como concluídos.">Já concluí</button>
+          <button type="button" class="${ativoCurs ? "ativo-EmAndamento" : ""}" data-est="EmAndamento" data-tip="Você está cursando agora. Ela conta no limite de horas deste semestre e libera as próximas só no semestre seguinte.">Estou cursando</button>
+          <button type="button" class="${!ativoFeita && !ativoCurs ? "ativo-Pendente" : ""}" data-est="Pendente" data-tip="Ainda não cursou, ou foi reprovado ou trancou. A rota inclui esta disciplina.">Ainda não</button>
+        </div>`;
+      ligarInspetor(box, no);
+    }
+
+    function ligarInspetor(box, no) {
+      $("insp-fechar").onclick = () => selecionar(null);
+      box.querySelectorAll(".rel[data-id]").forEach(b => b.onclick = () => selecionar(b.dataset.id));
+      box.querySelectorAll(".insp-actions button[data-est]").forEach(b => b.onclick = () => marcar(no.noId, b.dataset.est));
+    }
+
+    function inspetorOptativa(box, no) {
+      const m = modelo;
+      const slot = opt.slots[no.slotIdx];
+      const e = slot.escolha ? OPT_POR_ID[slot.escolha] : null;
+      const feita = slot.feita;
+      const sem = no.noSemestrePlanejado;
+      const partes = [];
+      if (feita) partes.push("Optativa já cursada.");
+      else if (sem != null) {
+        partes.push(`Encaixada no ${sem}º semestre: é o mais leve em que os pré-requisitos já estão cumpridos (${m.carga[sem] || 0}h de ${estado.respLimiteHoras}h).`);
+        const extras = no.noPreRequisitos.map(p => m.porId[p]).filter(n => n && n.extra);
+        if (extras.length) partes.push(`Traz junto ${extras.length} pré-requisito(s) que ainda faltam: ${extras.map(n => n.noNome).join(", ")}.`);
+      }
+      if (!e && !feita) partes.push("Escolha qual optativa cursar na lista abaixo.");
+
+      box.style.display = "block";
+      box.innerHTML = `
+        <div class="insp-top">
+          <div>
+            <div class="insp-title">${esc(no.noNome)}</div>
+            <div class="insp-badges">
+              <span class="insp-chip">Optativa ${no.slotIdx + 1} de ${N_SLOTS} · 60h</span>
+              ${feita ? '<span class="insp-chip ok">Concluída</span>' : ""}
+              ${e && e.area === "bee" ? '<span class="insp-chip">Engenharia Elétrica</span>' : ""}
+              ${e && e.area === "lpc" ? '<span class="insp-chip">Pedagogia</span>' : ""}
+            </div>
+          </div>
+          <button type="button" class="secondary btn-xs" id="insp-fechar">Fechar</button>
+        </div>
+        <div class="insp-detail">${esc(partes.join(" "))}</div>
+        ${e && e.pre.length ? `<div class="insp-deps"><div class="rel-row"><b>Pré-requisitos:</b> ${e.pre.map(p => relBtnOpt(p)).join("")}</div></div>` : ""}
+        <div class="opt-picker">
+          <input type="text" id="opt-busca" placeholder="Buscar optativa" autocomplete="off" />
+          <div class="opt-lista" id="opt-lista"></div>
+        </div>
+        <div class="insp-actions">
+          <button type="button" class="${feita ? "ativo-ConcluidaConfirmada" : ""}" id="opt-feita" data-tip="Marque se você já cursou esta optativa.">Já concluí</button>
+          <button type="button" class="${!feita ? "ativo-Pendente" : ""}" id="opt-pend" data-tip="Ainda não cursou. Ela entra no plano.">Ainda não</button>
+          ${e ? '<button type="button" id="opt-limpar" data-tip="Remove a escolha e volta a ser uma optativa em aberto.">Trocar escolha</button>' : ""}
         </div>`;
 
       $("insp-fechar").onclick = () => selecionar(null);
-      box.querySelectorAll(".rel").forEach(b => b.onclick = () => selecionar(b.dataset.id));
-      box.querySelectorAll(".insp-actions button").forEach(b => b.onclick = () => marcar(no.noId, b.dataset.est));
+      box.querySelectorAll(".rel[data-id]").forEach(b => b.onclick = () => selecionar(b.dataset.id));
+      $("opt-feita").onclick = () => { if (!feita) alternarConcluida(no.noId); };
+      $("opt-pend").onclick = () => { if (feita) alternarConcluida(no.noId); };
+      const lim = $("opt-limpar");
+      if (lim) lim.onclick = () => { slot.escolha = null; movidos = [no.noId]; renderizar({}); };
+      const busca = $("opt-busca");
+      busca.oninput = () => listarOptativas(no.slotIdx, busca.value);
+      listarOptativas(no.slotIdx, "");
     }
 
-    // ───────── Eventos ─────────
+    function relBtnOpt(id) {
+      const o = OPT_POR_ID[id];
+      if (o) return `<span class="rel">${esc(o.nome)}</span>`;
+      const n = modelo.porId[id];
+      if (!n) return "";
+      const f = ehConcluida(n);
+      return `<button type="button" class="rel ${f ? "done" : ""}" ${modelo.mapa[id] ? `data-id="${esc(id)}"` : "disabled"}>${f ? "&#10003; " : ""}${esc(n.noNome)}</button>`;
+    }
+
+    function listarOptativas(slotIdx, filtro) {
+      const lista = $("opt-lista");
+      if (!lista) return;
+      const f = norm(filtro.trim());
+      const escolhidasOutros = new Set(opt.slots.filter((s, i) => i !== slotIdx && s.escolha).map(s => s.escolha));
+      const atual = opt.slots[slotIdx].escolha;
+      const itens = OPTATIVAS_BCC.filter(o => !f || norm(o.nome).includes(f)).sort((a, b) => a.nome.localeCompare(b.nome));
+      lista.innerHTML = itens.map(o => {
+        const faltaOpt = o.pre.filter(p => OPT_POR_ID[p] && !opt.slots.some((s, i) => i !== slotIdx && s.escolha === p));
+        const bloq = escolhidasOutros.has(o.id) || faltaOpt.length > 0;
+        const pre = o.pre.map(p => OPT_POR_ID[p] ? OPT_POR_ID[p].nome : (modelo.porId[p] ? modelo.porId[p].noNome : p));
+        const meta = faltaOpt.length ? `escolha antes: ${OPT_POR_ID[faltaOpt[0]].nome}`
+          : escolhidasOutros.has(o.id) ? "já escolhida em outra vaga"
+          : pre.length ? "precisa de " + pre.slice(0, 2).join(", ") + (pre.length > 2 ? "…" : "") : "sem pré-requisito";
+        return `<button type="button" class="opt-item ${o.id === atual ? "ativo" : ""}" data-id="${esc(o.id)}" ${bloq ? "disabled" : ""}><span>${esc(o.nome)}${o.area ? ` <small>· ${o.area === "bee" ? "Eng. Elétrica" : "Pedagogia"}</small>` : ""}</span><small>${esc(meta)}</small></button>`;
+      }).join("") || `<div class="none" style="padding:8px 10px;">Nenhuma optativa encontrada.</div>`;
+      lista.querySelectorAll(".opt-item:not([disabled])").forEach(b => b.onclick = () => {
+        opt.slots[slotIdx].escolha = b.dataset.id;
+        movidos = ["OPT:" + slotIdx];
+        renderizar({});
+        const n = modelo.mapa["OPT:" + slotIdx];
+        if (n && n.noSemestrePlanejado != null) mostrarToast(`${n.noNome} encaixada no ${n.noSemestrePlanejado}º semestre`);
+      });
+    }
+
+    // ───────── Eventos do menu ─────────
+    function passo(chave, d) {
+      if (chave === "sem") ctl.sem = Math.min(SEM_MAX, Math.max(SEM_MIN, ctl.sem + d));
+      else ctl.horas = Math.min(H_MAX, Math.max(H_MIN, ctl.horas + d * H_PASSO));
+      $("sem-valor").textContent = `${ctl.sem}º semestre`;
+      $("h-valor").textContent = `${ctl.horas} h`;
+      agendarRecalculo();
+    }
+    $("sem-menos").onclick = () => passo("sem", -1);
+    $("sem-mais").onclick = () => passo("sem", 1);
+    $("h-menos").onclick = () => passo("horas", -1);
+    $("h-mais").onclick = () => passo("horas", 1);
     $("ppc-select").addEventListener("change", recalcular);
-    $("semestre-ref").addEventListener("change", recalcular);
-    $("horas").addEventListener("input", () => { clearTimeout(debounceHoras); debounceHoras = setTimeout(recalcular, 500); });
-    $("horas").addEventListener("change", () => { clearTimeout(debounceHoras); recalcular(); });
+    $("opt-liga").addEventListener("change", e => {
+      opt.ligado = e.target.checked;
+      renderizar({ reenquadrar: true });
+      if (opt.ligado) mostrarToast("Optativas incluídas. Clique numa delas no quadro para escolher qual.");
+    });
     document.addEventListener("keydown", e => { if (e.key === "Escape") selecionar(null); });
 
-    // Início: já calcula a rota completa a partir do 1º semestre
     (async function iniciar() {
-      if (await chamar("/api/estado")) await recalcular();
+      if (!(await chamar("/api/estado"))) return;
+      ctl.sem = estado.respSemestreRef || 1;
+      ctl.horas = estado.respLimiteHoras || 400;
+      await recalcular();
     })();
   </script>
 </body>

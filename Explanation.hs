@@ -50,6 +50,8 @@ formatarMotivo motivo = case motivo of
         "Necessário cumprir ao menos uma entre: " <> T.intercalate " ou " nomes
     NaoOfertadaNoSemestre semDisc semAtual ->
         T.pack ("Oferta restrita ao " ++ show semDisc ++ "º período (não ofertada no " ++ show semAtual ++ "º sem.)")
+    SemestreMinimoNaoAtingido semAtual semMin ->
+        T.pack ("Exige estar no mínimo no " ++ show semMin ++ "º semestre (simulação atual no " ++ show semAtual ++ "º sem.)")
 
 diagnosticarMatriz :: ConfiguracaoPlano -> PPC -> Trajetoria -> [SemestrePlanejado] -> [ExplicacaoDisciplina]
 diagnosticarMatriz cfg ppc traj semsPlanejados =
@@ -64,10 +66,12 @@ diagnosticarMatriz cfg ppc traj semsPlanejados =
         diagnosticar d =
             let cid = idDisciplina d
                 est = Map.findWithDefault NaoInformada cid (estadoDisciplinas traj)
+                bloqSem = [ SemestreMinimoNaoAtingido (semestreRef traj) sMin
+                          | Just sMin <- [semestreMinimo d], semestreRef traj < sMin ]
                 bloqReq = analisarBloqueiosRegra mapaDiscs traj (regraPreReq d)
                 bloqOfe = [ NaoOfertadaNoSemestre (semestre d) (semestreRef traj)
                           | not (ofertaCompativel cfg d (semestreRef traj)) ]
-                bloqs   = bloqOfe ++ bloqReq
+                bloqs   = bloqSem ++ bloqOfe ++ bloqReq
                 prof    = profundidadeDependentes subTCC cid
                 desb    = contarDependentes subTCC cid
 
@@ -89,7 +93,7 @@ diagnosticarMatriz cfg ppc traj semsPlanejados =
                             Just sp ->
                                 let justif = if spNumero sp == semestreRef traj
                                              then T.pack ("Incluída no " ++ show (spNumero sp) ++ "º sem. (desbloqueia " ++ show desb ++ " disciplina(s), cadeia de profundidade " ++ show prof ++ ").")
-                                             else T.pack ("Planejada para o " ++ show (spNumero sp) ++ "º sem. após concluir dependências.")
+                                             else T.pack ("Planejada para o " ++ show (spNumero sp) ++ "º sem. após cumprir requisitos.")
                                 in (SugeridaNoSemestre (spNumero sp) justif, justif)
                             Nothing ->
                                 ( AdiadaPorCargaHoraria (cargaHoraria d)

@@ -117,7 +117,7 @@ simularTrajetoria cfg ppc trajInicial = do
                 todasSem     = emCursoAtual ++ novas
                 cargaTot     = sum (map cargaHoraria todasSem)
                 obs          = [ T.pack ("Inclui " ++ show (length emCursoAtual) ++ " disciplina(s) em andamento.") | not (null emCursoAtual) ]
-                            ++ [ T.pack "Semestre de espera: pré-requisitos ainda em andamento ou oferta restrita." | null todasSem ]
+                            ++ [ T.pack "Semestre de espera: pré-requisitos pendentes ou semestre mínimo ainda não atingido." | null todasSem ]
                 semPlan      = SemestrePlanejado
                     { spNumero       = semestreRef traj
                     , spDisciplinas  = todasSem

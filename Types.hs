@@ -93,6 +93,7 @@ data Disciplina = Disciplina
     , cargaHoraria     :: Int
     , regraPreReq      :: RegraPreRequisito
     , ofertaCadastrada :: Maybe OfertaSemestral
+    , semestreMinimo   :: Maybe Int
     } deriving (Show, Eq, Generic, ToJSON)
 
 instance FromJSON Disciplina where
@@ -103,7 +104,8 @@ instance FromJSON Disciplina where
         ch     <- o .: "cargaHoraria"
         regra  <- o .:? "preRequisitos" .!= SemPreRequisito
         oferta <- o .:? "oferta"
-        pure $ Disciplina cid nm sem ch regra oferta
+        semMin <- o .:? "semestreMinimo"
+        pure $ Disciplina cid nm sem ch regra oferta semMin
 
 -- | Metadados oficiais de um PPC cadastrado no repositório.
 data PPC = PPC
@@ -163,6 +165,7 @@ data MotivoBloqueio
     | ReqNaoInformado DisciplinaID Text
     | ReqAlternativoFaltante [Text]
     | NaoOfertadaNoSemestre Int Int
+    | SemestreMinimoNaoAtingido Int Int
     deriving (Show, Eq, Generic, ToJSON)
 
 data StatusPlanejamento

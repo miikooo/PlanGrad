@@ -1,58 +1,447 @@
 [
-  { "idDisciplina": "CCB0901", "nome": "Algoritmos", "semestre": 1, "cargaHoraria": 90, "preRequisitos": [] },
-  { "idDisciplina": "CCB0902", "nome": "Ciência, Sociedade e Tecnologia", "semestre": 1, "cargaHoraria": 30, "preRequisitos": [] },
-  { "idDisciplina": "CCB0903", "nome": "Ética e Legislação", "semestre": 1, "cargaHoraria": 30, "preRequisitos": [] },
-  { "idDisciplina": "CCB0904", "nome": "Fundamentos da Computação", "semestre": 1, "cargaHoraria": 60, "preRequisitos": [] },
-  { "idDisciplina": "CCB0905", "nome": "Introdução a Lógica", "semestre": 1, "cargaHoraria": 60, "preRequisitos": [] },
-  { "idDisciplina": "CCB0906", "nome": "Metodologia Científica", "semestre": 1, "cargaHoraria": 30, "preRequisitos": [] },
-  { "idDisciplina": "CCB0907", "nome": "Pré-Cálculo", "semestre": 1, "cargaHoraria": 60, "preRequisitos": [] },
-
-  { "idDisciplina": "CCB0908", "nome": "Circuitos Digitais", "semestre": 2, "cargaHoraria": 30, "preRequisitos": ["CCB0904"] },
-  { "idDisciplina": "CCB0909", "nome": "Circuitos Digitais - Prática", "semestre": 2, "cargaHoraria": 30, "preRequisitos": ["CCB0904"] },
-  { "idDisciplina": "CCB0910", "nome": "Desenvolvimento WEB", "semestre": 2, "cargaHoraria": 60, "preRequisitos": [] },
-  { "idDisciplina": "CCB0911", "nome": "Extensão e Pesquisa em Computação", "semestre": 2, "cargaHoraria": 60, "preRequisitos": ["CCB0906"] },
-  { "idDisciplina": "CCB0912", "nome": "Fundamentos Matemáticos da Computação", "semestre": 2, "cargaHoraria": 60, "preRequisitos": ["CCB0905"] },
-  { "idDisciplina": "CCB0913", "nome": "Geometria Analítica", "semestre": 2, "cargaHoraria": 60, "preRequisitos": ["CCB0907"] },
-  { "idDisciplina": "CCB0914", "nome": "Inglês Básico I", "semestre": 2, "cargaHoraria": 60, "preRequisitos": [] },
-  { "idDisciplina": "CCB0915", "nome": "Programação Orientada a Objetos I", "semestre": 2, "cargaHoraria": 60, "preRequisitos": ["CCB0901"] },
-
-  { "idDisciplina": "CCB0916", "nome": "Álgebra Linear", "semestre": 3, "cargaHoraria": 60, "preRequisitos": ["CCB0913"] },
-  { "idDisciplina": "CCB0917", "nome": "Cálculo Diferencial e Integral I", "semestre": 3, "cargaHoraria": 60, "preRequisitos": ["CCB0907"] },
-  { "idDisciplina": "CCB0918", "nome": "Epistemologia e Filosofia", "semestre": 3, "cargaHoraria": 30, "preRequisitos": [] },
-  { "idDisciplina": "CCB0919", "nome": "Estrutura de Dados I", "semestre": 3, "cargaHoraria": 60, "preRequisitos": ["CCB0901"] },
-  { "idDisciplina": "CCB0920", "nome": "Inglês Básico II", "semestre": 3, "cargaHoraria": 60, "preRequisitos": ["CCB0914"] },
-  { "idDisciplina": "CCB0921", "nome": "Matemática Discreta", "semestre": 3, "cargaHoraria": 60, "preRequisitos": ["CCB0912"] },
-  { "idDisciplina": "CCB0922", "nome": "Paradigmas da Programação", "semestre": 3, "cargaHoraria": 30, "preRequisitos": ["CCB0901"] },
-  { "idDisciplina": "CCB0923", "nome": "Programação Orientada a Objetos II", "semestre": 3, "cargaHoraria": 60, "preRequisitos": ["CCB0915"] },
-
-  { "idDisciplina": "CCB0924", "nome": "Arquitetura de Computadores", "semestre": 4, "cargaHoraria": 60, "preRequisitos": ["CCB0901", "CCB0908"] },
-  { "idDisciplina": "CCB0925", "nome": "Cálculo Diferencial e Integral II", "semestre": 4, "cargaHoraria": 60, "preRequisitos": ["CCB0917"] },
-  { "idDisciplina": "CCB0926", "nome": "Computação na Educação", "semestre": 4, "cargaHoraria": 60, "preRequisitos": ["CCB0903", "CCB0911"] },
-  { "idDisciplina": "CCB0927", "nome": "Engenharia de Software", "semestre": 4, "cargaHoraria": 60, "preRequisitos": ["CCB0915"] },
-  { "idDisciplina": "CCB0928", "nome": "Estrutura de Dados II", "semestre": 4, "cargaHoraria": 60, "preRequisitos": ["CCB0919"] },
-  { "idDisciplina": "CCB0929", "nome": "Linguagens Formais e Autômatos", "semestre": 4, "cargaHoraria": 60, "preRequisitos": ["CCB0912"] },
-  { "idDisciplina": "CCB0930", "nome": "Redes de Computadores I", "semestre": 4, "cargaHoraria": 60, "preRequisitos": ["CCB0908"] },
-
-  { "idDisciplina": "CCB0931", "nome": "Cálculo Diferencial e Integral III", "semestre": 5, "cargaHoraria": 60, "preRequisitos": ["CCB0925"] },
-  { "idDisciplina": "CCB0932", "nome": "Métodos Numéricos", "semestre": 5, "cargaHoraria": 60, "preRequisitos": ["CCB0901", "CCB0916", "CCB0925"] },
-  { "idDisciplina": "CCB0933", "nome": "Probabilidade e Estatística", "semestre": 5, "cargaHoraria": 60, "preRequisitos": ["CCB0925"] },
-  { "idDisciplina": "CCB0934", "nome": "Projeto Integrador na Extensão", "semestre": 5, "cargaHoraria": 60, "preRequisitos": ["CCB0901", "CCB0911"] },
-  { "idDisciplina": "CCB0935", "nome": "Redes de Computadores II", "semestre": 5, "cargaHoraria": 60, "preRequisitos": ["CCB0930"] },
-  { "idDisciplina": "CCB0936", "nome": "Sistemas Operacionais", "semestre": 5, "cargaHoraria": 60, "preRequisitos": ["CCB0924"] },
-  { "idDisciplina": "CCB0937", "nome": "Teoria da Computação", "semestre": 5, "cargaHoraria": 60, "preRequisitos": ["CCB0921", "CCB0929"] },
-
-  { "idDisciplina": "CCB0938", "nome": "Aprendizagem de Máquina", "semestre": 6, "cargaHoraria": 60, "preRequisitos": ["CCB0932", "CCB0933"] },
-  { "idDisciplina": "CCB0939", "nome": "Banco de Dados", "semestre": 6, "cargaHoraria": 60, "preRequisitos": ["CCB0901", "CCB0905"] },
-  { "idDisciplina": "CCB0940", "nome": "Compiladores", "semestre": 6, "cargaHoraria": 60, "preRequisitos": ["CCB0929"] },
-  { "idDisciplina": "CCB0941", "nome": "Computação Gráfica", "semestre": 6, "cargaHoraria": 60, "preRequisitos": ["CCB0901", "CCB0916"] },
-  { "idDisciplina": "CCB0942", "nome": "Programação Lógica e Funcional", "semestre": 6, "cargaHoraria": 30, "preRequisitos": ["CCB0922"] },
-  { "idDisciplina": "CCB0943", "nome": "Projeto de Pesquisa", "semestre": 6, "cargaHoraria": 60, "preRequisitos": ["CCB0901", "CCB0904", "CCB0911"] },
-
-  { "idDisciplina": "CCB0944", "nome": "Ciência de Dados", "semestre": 7, "cargaHoraria": 60, "preRequisitos": ["CCB0932", "CCB0933"] },
-  { "idDisciplina": "CCB0945", "nome": "Projeto Aplicado I", "semestre": 7, "cargaHoraria": 60, "preRequisitos": ["CCB0901", "CCB0904", "CCB0911"] },
-  { "idDisciplina": "CCB0946", "nome": "Projeto de Trabalho de Conclusão de Curso", "semestre": 7, "cargaHoraria": 60, "preRequisitos": ["CCB0911", "CCB0920", "CCB0921", "CCB0923", "CCB0927", "CCB0928", "CCB0931", "CCB0934", "CCB0936", "CCB0943"] },
-
-  { "idDisciplina": "CCB0947", "nome": "Empreendedorismo", "semestre": 8, "cargaHoraria": 60, "preRequisitos": [] },
-  { "idDisciplina": "CCB0948", "nome": "Projeto Aplicado II", "semestre": 8, "cargaHoraria": 60, "preRequisitos": ["CCB0901", "CCB0906", "CCB0911"] },
-  { "idDisciplina": "CCB0949", "nome": "Trabalho de Conclusão de Curso", "semestre": 8, "cargaHoraria": 60, "preRequisitos": ["CCB0946"] }
+  {
+    "idDisciplina": "CCB0901",
+    "nome": "Algoritmos",
+    "semestre": 1,
+    "cargaHoraria": 90,
+    "preRequisitos": []
+  },
+  {
+    "idDisciplina": "CCB0902",
+    "nome": "Ciência, Sociedade e Tecnologia",
+    "semestre": 1,
+    "cargaHoraria": 30,
+    "preRequisitos": []
+  },
+  {
+    "idDisciplina": "CCB0903",
+    "nome": "Ética e Legislação",
+    "semestre": 1,
+    "cargaHoraria": 30,
+    "preRequisitos": []
+  },
+  {
+    "idDisciplina": "CCB0904",
+    "nome": "Fundamentos da Computação",
+    "semestre": 1,
+    "cargaHoraria": 60,
+    "preRequisitos": []
+  },
+  {
+    "idDisciplina": "CCB0905",
+    "nome": "Introdução a Lógica",
+    "semestre": 1,
+    "cargaHoraria": 60,
+    "preRequisitos": []
+  },
+  {
+    "idDisciplina": "CCB0906",
+    "nome": "Metodologia Científica",
+    "semestre": 1,
+    "cargaHoraria": 30,
+    "preRequisitos": []
+  },
+  {
+    "idDisciplina": "CCB0907",
+    "nome": "Pré-Cálculo",
+    "semestre": 1,
+    "cargaHoraria": 60,
+    "preRequisitos": []
+  },
+  {
+    "idDisciplina": "CCB0908",
+    "nome": "Circuitos Digitais",
+    "semestre": 2,
+    "cargaHoraria": 30,
+    "preRequisitos": [
+      "CCB0904"
+    ]
+  },
+  {
+    "idDisciplina": "CCB0909",
+    "nome": "Circuitos Digitais - Prática",
+    "semestre": 2,
+    "cargaHoraria": 30,
+    "preRequisitos": [
+      "CCB0904"
+    ]
+  },
+  {
+    "idDisciplina": "CCB0910",
+    "nome": "Desenvolvimento WEB",
+    "semestre": 2,
+    "cargaHoraria": 60,
+    "preRequisitos": []
+  },
+  {
+    "idDisciplina": "CCB0911",
+    "nome": "Extensão e Pesquisa em Computação",
+    "semestre": 2,
+    "cargaHoraria": 60,
+    "preRequisitos": [
+      "CCB0906"
+    ]
+  },
+  {
+    "idDisciplina": "CCB0912",
+    "nome": "Fundamentos Matemáticos da Computação",
+    "semestre": 2,
+    "cargaHoraria": 60,
+    "preRequisitos": [
+      "CCB0905"
+    ]
+  },
+  {
+    "idDisciplina": "CCB0913",
+    "nome": "Geometria Analítica",
+    "semestre": 2,
+    "cargaHoraria": 60,
+    "preRequisitos": [
+      "CCB0907"
+    ]
+  },
+  {
+    "idDisciplina": "CCB0914",
+    "nome": "Inglês Básico I",
+    "semestre": 2,
+    "cargaHoraria": 60,
+    "preRequisitos": []
+  },
+  {
+    "idDisciplina": "CCB0915",
+    "nome": "Programação Orientada a Objetos I",
+    "semestre": 2,
+    "cargaHoraria": 60,
+    "preRequisitos": [
+      "CCB0901"
+    ]
+  },
+  {
+    "idDisciplina": "CCB0916",
+    "nome": "Álgebra Linear",
+    "semestre": 3,
+    "cargaHoraria": 60,
+    "preRequisitos": [
+      "CCB0913"
+    ]
+  },
+  {
+    "idDisciplina": "CCB0917",
+    "nome": "Cálculo Diferencial e Integral I",
+    "semestre": 3,
+    "cargaHoraria": 60,
+    "preRequisitos": [
+      "CCB0907"
+    ]
+  },
+  {
+    "idDisciplina": "CCB0918",
+    "nome": "Epistemologia e Filosofia",
+    "semestre": 3,
+    "cargaHoraria": 30,
+    "preRequisitos": []
+  },
+  {
+    "idDisciplina": "CCB0919",
+    "nome": "Estrutura de Dados I",
+    "semestre": 3,
+    "cargaHoraria": 60,
+    "preRequisitos": [
+      "CCB0901"
+    ]
+  },
+  {
+    "idDisciplina": "CCB0920",
+    "nome": "Inglês Básico II",
+    "semestre": 3,
+    "cargaHoraria": 60,
+    "preRequisitos": [
+      "CCB0914"
+    ]
+  },
+  {
+    "idDisciplina": "CCB0921",
+    "nome": "Matemática Discreta",
+    "semestre": 3,
+    "cargaHoraria": 60,
+    "preRequisitos": [
+      "CCB0912"
+    ]
+  },
+  {
+    "idDisciplina": "CCB0922",
+    "nome": "Paradigmas da Programação",
+    "semestre": 3,
+    "cargaHoraria": 30,
+    "preRequisitos": [
+      "CCB0901"
+    ]
+  },
+  {
+    "idDisciplina": "CCB0923",
+    "nome": "Programação Orientada a Objetos II",
+    "semestre": 3,
+    "cargaHoraria": 60,
+    "preRequisitos": [
+      "CCB0915"
+    ]
+  },
+  {
+    "idDisciplina": "CCB0924",
+    "nome": "Arquitetura de Computadores",
+    "semestre": 4,
+    "cargaHoraria": 60,
+    "preRequisitos": [
+      "CCB0901",
+      "CCB0908"
+    ]
+  },
+  {
+    "idDisciplina": "CCB0925",
+    "nome": "Cálculo Diferencial e Integral II",
+    "semestre": 4,
+    "cargaHoraria": 60,
+    "preRequisitos": [
+      "CCB0917"
+    ]
+  },
+  {
+    "idDisciplina": "CCB0926",
+    "nome": "Computação na Educação",
+    "semestre": 4,
+    "cargaHoraria": 60,
+    "preRequisitos": [
+      "CCB0903",
+      "CCB0911"
+    ]
+  },
+  {
+    "idDisciplina": "CCB0927",
+    "nome": "Engenharia de Software",
+    "semestre": 4,
+    "cargaHoraria": 60,
+    "preRequisitos": [
+      "CCB0915"
+    ]
+  },
+  {
+    "idDisciplina": "CCB0928",
+    "nome": "Estrutura de Dados II",
+    "semestre": 4,
+    "cargaHoraria": 60,
+    "preRequisitos": [
+      "CCB0919"
+    ]
+  },
+  {
+    "idDisciplina": "CCB0929",
+    "nome": "Linguagens Formais e Autômatos",
+    "semestre": 4,
+    "cargaHoraria": 60,
+    "preRequisitos": [
+      "CCB0912"
+    ]
+  },
+  {
+    "idDisciplina": "CCB0930",
+    "nome": "Redes de Computadores I",
+    "semestre": 4,
+    "cargaHoraria": 60,
+    "preRequisitos": [
+      "CCB0908"
+    ]
+  },
+  {
+    "idDisciplina": "CCB0931",
+    "nome": "Cálculo Diferencial e Integral III",
+    "semestre": 5,
+    "cargaHoraria": 60,
+    "preRequisitos": [
+      "CCB0925"
+    ]
+  },
+  {
+    "idDisciplina": "CCB0932",
+    "nome": "Métodos Numéricos",
+    "semestre": 5,
+    "cargaHoraria": 60,
+    "preRequisitos": [
+      "CCB0901",
+      "CCB0916",
+      "CCB0925"
+    ]
+  },
+  {
+    "idDisciplina": "CCB0933",
+    "nome": "Probabilidade e Estatística",
+    "semestre": 5,
+    "cargaHoraria": 60,
+    "preRequisitos": [
+      "CCB0925"
+    ]
+  },
+  {
+    "idDisciplina": "CCB0934",
+    "nome": "Projeto Integrador na Extensão",
+    "semestre": 5,
+    "cargaHoraria": 60,
+    "preRequisitos": [
+      "CCB0901",
+      "CCB0911"
+    ]
+  },
+  {
+    "idDisciplina": "CCB0935",
+    "nome": "Redes de Computadores II",
+    "semestre": 5,
+    "cargaHoraria": 60,
+    "preRequisitos": [
+      "CCB0930"
+    ]
+  },
+  {
+    "idDisciplina": "CCB0936",
+    "nome": "Sistemas Operacionais",
+    "semestre": 5,
+    "cargaHoraria": 60,
+    "preRequisitos": [
+      "CCB0924"
+    ]
+  },
+  {
+    "idDisciplina": "CCB0937",
+    "nome": "Teoria da Computação",
+    "semestre": 5,
+    "cargaHoraria": 60,
+    "preRequisitos": [
+      "CCB0921",
+      "CCB0929"
+    ]
+  },
+  {
+    "idDisciplina": "CCB0938",
+    "nome": "Aprendizagem de Máquina",
+    "semestre": 6,
+    "cargaHoraria": 60,
+    "preRequisitos": [
+      "CCB0932",
+      "CCB0933"
+    ]
+  },
+  {
+    "idDisciplina": "CCB0939",
+    "nome": "Banco de Dados",
+    "semestre": 6,
+    "cargaHoraria": 60,
+    "preRequisitos": [
+      "CCB0901",
+      "CCB0905"
+    ]
+  },
+  {
+    "idDisciplina": "CCB0940",
+    "nome": "Compiladores",
+    "semestre": 6,
+    "cargaHoraria": 60,
+    "preRequisitos": [
+      "CCB0929"
+    ]
+  },
+  {
+    "idDisciplina": "CCB0941",
+    "nome": "Computação Gráfica",
+    "semestre": 6,
+    "cargaHoraria": 60,
+    "preRequisitos": [
+      "CCB0901",
+      "CCB0916"
+    ]
+  },
+  {
+    "idDisciplina": "CCB0942",
+    "nome": "Programação Lógica e Funcional",
+    "semestre": 6,
+    "cargaHoraria": 30,
+    "preRequisitos": [
+      "CCB0922"
+    ]
+  },
+  {
+    "idDisciplina": "CCB0943",
+    "nome": "Projeto de Pesquisa",
+    "semestre": 6,
+    "cargaHoraria": 60,
+    "preRequisitos": [
+      "CCB0901",
+      "CCB0904",
+      "CCB0911"
+    ]
+  },
+  {
+    "idDisciplina": "CCB0944",
+    "nome": "Ciência de Dados",
+    "semestre": 7,
+    "cargaHoraria": 60,
+    "preRequisitos": [
+      "CCB0932",
+      "CCB0933"
+    ]
+  },
+  {
+    "idDisciplina": "CCB0945",
+    "nome": "Projeto Aplicado I",
+    "semestre": 7,
+    "cargaHoraria": 60,
+    "preRequisitos": [
+      "CCB0901",
+      "CCB0904",
+      "CCB0911"
+    ]
+  },
+  {
+    "idDisciplina": "CCB0946",
+    "nome": "Projeto de Trabalho de Conclusão de Curso",
+    "semestre": 7,
+    "cargaHoraria": 60,
+    "preRequisitos": [
+      "CCB0911",
+      "CCB0920",
+      "CCB0921",
+      "CCB0923",
+      "CCB0927",
+      "CCB0928",
+      "CCB0931",
+      "CCB0934",
+      "CCB0936",
+      "CCB0943"
+    ],
+    "semestreMinimo": 7
+  },
+  {
+    "idDisciplina": "CCB0947",
+    "nome": "Empreendedorismo",
+    "semestre": 8,
+    "cargaHoraria": 60,
+    "preRequisitos": []
+  },
+  {
+    "idDisciplina": "CCB0948",
+    "nome": "Projeto Aplicado II",
+    "semestre": 8,
+    "cargaHoraria": 60,
+    "preRequisitos": [
+      "CCB0901",
+      "CCB0906",
+      "CCB0911"
+    ]
+  },
+  {
+    "idDisciplina": "CCB0949",
+    "nome": "Trabalho de Conclusão de Curso",
+    "semestre": 8,
+    "cargaHoraria": 60,
+    "preRequisitos": [
+      "CCB0946"
+    ]
+  }
 ]

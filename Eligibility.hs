@@ -15,6 +15,13 @@ estaLiberada :: Disciplina -> Trajetoria -> Bool
 estaLiberada disciplina traj =
     avaliarRegra traj (regraPreReq disciplina)
 
+-- | Verifica se o estudante já atingiu o semestre mínimo exigido pelo PPC (ex.: 7º sem. para Projeto de TCC).
+semestreMinimoAtingido :: Disciplina -> Int -> Bool
+semestreMinimoAtingido disciplina semSimulado =
+    case semestreMinimo disciplina of
+        Nothing   -> True
+        Just sMin -> semSimulado >= sMin
+
 ofertaCompativel :: ConfiguracaoPlano -> Disciplina -> Int -> Bool
 ofertaCompativel cfg disciplina semSimulado
     | not (considerarOferta cfg) = True
@@ -35,8 +42,9 @@ podeCursar cfg disciplina traj =
         jaCumprida  = estaCumprida st
         emCurso     = st == EmAndamento
         preReqsOk   = estaLiberada disciplina traj
+        semMinOk    = semestreMinimoAtingido disciplina (semestreRef traj)
         ofertaOk    = ofertaCompativel cfg disciplina (semestreRef traj)
-    in not jaCumprida && not emCurso && preReqsOk && ofertaOk
+    in not jaCumprida && not emCurso && preReqsOk && semMinOk && ofertaOk
 
 disciplinasElegiveis :: ConfiguracaoPlano -> [Disciplina] -> Trajetoria -> [Disciplina]
 disciplinasElegiveis cfg matriz traj =

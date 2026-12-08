@@ -24,8 +24,8 @@ main = do
     assertBool "Rejeita currículo vazio" (validarPPC ppcVazio == Left CurriculoVazio)
 
     -- 2. Ciclo de dependências deve falhar
-    let dA = Disciplina (DisciplinaID "A") "Mat A" 1 60 (Obrigatorio (DisciplinaID "B")) Nothing
-    let dB = Disciplina (DisciplinaID "B") "Mat B" 2 60 (Obrigatorio (DisciplinaID "A")) Nothing
+    let dA = Disciplina (DisciplinaID "A") "Mat A" 1 60 (Obrigatorio (DisciplinaID "B")) Nothing Nothing
+    let dB = Disciplina (DisciplinaID "B") "Mat B" 2 60 (Obrigatorio (DisciplinaID "A")) Nothing Nothing
     let ppcCiclo = ppcVazio { etapasTCC = [DisciplinaID "B"], disciplinas = [dA, dB] }
     assertBool "Detecta ciclo de dependências" (validarPPC ppcCiclo == Left CicloDetectado)
 
@@ -46,30 +46,36 @@ main = do
     assertBool "Cálculo III (5º sem) inicia como Pendente"
         (Map.lookup (DisciplinaID "CCB0931") (estadoDisciplinas traj5) == Just Pendente)
 
-    -- 5. Marcos do TCC na progressão ideal do 5º semestre (adiantamento até 400h)
+    -- 5. Marcos do TCC na progressão ideal do 5º semestre (regra: Projeto de TCC exige >= 7º sem.)
     let cfg400 = ConfiguracaoPlano 400 False ChegarAoTCC
     let (mDesb400, mTCC400, mCurso400) = calcularMarcosTCC cfg400 ppc traj5
-    assertBool "Desbloqueia Projeto de TCC para o 6º semestre" (mDesb400 == Just 6)
-    assertBool "Conclui TCC no 7º semestre (etapas separadas)" (mTCC400 == Just 7)
-    assertBool "Com adiantamento até 400h, curso completo não termina antes do TCC" (mCurso400 >= mTCC400)
+    assertBool "Projeto de TCC inicia somente a partir do 7º semestre" (mDesb400 == Just 7)
+    assertBool "Conclui TCC no 8º semestre (etapas separadas)" (mTCC400 == Just 8)
+    assertBool "Curso completo termina no mínimo junto com o TCC" (mCurso400 >= mTCC400)
 
-    -- 6. Marcos com carga padrão de 360h/semestre (distinção clara entre TCC e curso completo)
+    -- 6. Progressão ideal desde o 1º semestre respeita requisito de 7º semestre para Projeto de TCC
+    let traj1 = inicializarProgressaoIdeal ppc 1
+    let (mDesb1, mTCC1, _) = calcularMarcosTCC cfg400 ppc traj1
+    assertBool "Iniciando no 1º semestre, Projeto de TCC também aguarda o 7º semestre" (mDesb1 == Just 7)
+    assertBool "Iniciando no 1º semestre, TCC conclui no 8º semestre" (mTCC1 == Just 8)
+
+    -- 7. Marcos com carga padrão de 360h/semestre
     let cfg360 = ConfiguracaoPlano 360 False ChegarAoTCC
     let (_, mTCC360, mCurso360) = calcularMarcosTCC cfg360 ppc traj5
-    assertBool "Com carga padrão de 360h, TCC conclui no 7º sem. e curso completo termina depois"
-        (mTCC360 == Just 7 && mCurso360 > mTCC360)
+    assertBool "Com carga padrão de 360h, TCC conclui no 8º sem. e curso completo não termina antes"
+        (mTCC360 == Just 8 && mCurso360 >= mTCC360)
 
-    -- 7. Cenário-chave: marcar Pré-Cálculo (1º sem) como Pendente no 5º semestre
+    -- 8. Cenário-chave: marcar Pré-Cálculo (1º sem) como Pendente no 5º semestre
     case atualizarSituacao (disciplinas ppc) (DisciplinaID "CCB0907") Pendente traj5 of
         Left err -> ioError (userError err)
         Right (trajAlterada, quebradas) -> do
             assertBool "Invalida Cálculo I e Cálculo II em cascata"
                 (DisciplinaID "CCB0917" `elem` quebradas && DisciplinaID "CCB0925" `elem` quebradas)
             let (_, mTCC2, _) = calcularMarcosTCC cfg400 ppc trajAlterada
-            assertBool "Previsão de conclusão do TCC recua do 7º para o 10º semestre"
+            assertBool "Previsão de conclusão do TCC recua do 8º para o 10º semestre"
                 (mTCC2 == Just 10)
 
-    -- 8. Limite de carga insuficiente para uma disciplina obrigatória
+    -- 9. Limite de carga insuficiente para uma disciplina obrigatória
     let cfgInsuf = ConfiguracaoPlano 30 False ChegarAoTCC
     case simularTrajetoria cfgInsuf ppc traj5 of
         Left (CargaInsuficienteParaDisciplina _ _ _ _) ->
