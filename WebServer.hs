@@ -1,3 +1,5 @@
+--estabelece a comunicação com o navegador.
+
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE DeriveGeneric #-}
 {-# LANGUAGE DeriveAnyClass #-}
@@ -17,10 +19,9 @@ import Data.IORef (newIORef, readIORef, modifyIORef')
 import Control.Monad.IO.Class (liftIO)
 
 import Types
-import Graphs (ancestraisDeVarios)
-import Trajectory (normalizarID, inicializarProgressaoIdeal, atualizarSituacao)
+import Trajectory (normalizarID, inicializarProgressaoIdeal, atualizarSituacao, alterarQuebra, requisitosQuebrados, invalidarSuposicoesComQuebras)
 import Eligibility (podeCursar)
-import Planner (simularTrajetoria, calcularMarcosTCC, matrizCaminhoTCC, contarDependentes, profundidadeDependentes)
+import Planner (simularTrajetoria, calcularMarcosTCC, matrizCaminhoTCC, matrizCaminhoTCCPara, contarDependentes, profundidadeDependentes)
 import Explanation (diagnosticarMatriz, gerarAvisosIncerteza, compararRotas, formatarMotivo)
 
 data EstadoServidor = EstadoServidor
@@ -29,6 +30,7 @@ data EstadoServidor = EstadoServidor
     , srvTrajetoria  :: Trajetoria
     , srvConfig      :: ConfiguracaoPlano
     , srvUltimaRota  :: Maybe RotaCompleta
+    , srvMarcacoes   :: Map.Map DisciplinaID EstadoDisciplina
     , srvIniciado    :: Bool
     }
 
@@ -38,7 +40,13 @@ data NoDTO = NoDTO
     , noSemestre      :: Int
     , noCargaHoraria  :: Int
     , noPreRequisitos :: [Text]
+    , noQuebras       :: [Text]
+    , noSemestrePlanejadoCurso :: Maybe Int
+    , noOferta :: Text
+    , noOfertaEspecifica :: [Int]
+    , noSemestreMinimo :: Int
     , noEstadoAtual   :: Text
+    , noAdiadaManualmente :: Bool
     , noCategoria     :: Text
     , noDetalhe       :: Text
     , noMotivos       :: [Text]
@@ -77,6 +85,7 @@ data EstadoRespostaDTO = EstadoRespostaDTO
     { respIniciado         :: Bool
     , respPPCsDisponiveis  :: [PPCResumoDTO]
     , respPPCAtivo         :: PPCResumoDTO
+    , respMarcacoesManuais :: Int
     , respSemestreRef      :: Int
     , respLimiteHoras      :: Int
     , respModoOferta       :: Text
@@ -97,11 +106,18 @@ data ConfigurarRequisicaoDTO = ConfigurarRequisicaoDTO
     , reqSemestreRef :: Int
     , reqLimiteHoras :: Int
     , reqModoOferta  :: Maybe Text
+    , reqResetar     :: Maybe Bool
     } deriving (Show, Generic, FromJSON)
 
 data EditarRequisicaoDTO = EditarRequisicaoDTO
     { reqCodigo :: Text
     , reqEstado :: Text
+    } deriving (Show, Generic, FromJSON)
+
+data QuebraRequisicaoDTO = QuebraRequisicaoDTO
+    { reqDisciplinaQuebra :: Text
+    , reqPreRequisitoQuebra :: Text
+    , reqQuebraAtiva :: Bool
     } deriving (Show, Generic, FromJSON)
 
 data EditarLoteRequisicaoDTO = EditarLoteRequisicaoDTO
@@ -140,8 +156,8 @@ paraPPCResumo p =
     let PPCID pid = idPPC p
     in PPCResumoDTO pid (instituicao p) (curso p) (versaoPPC p)
 
-paraNoDTO :: Set.Set DisciplinaID -> Map.Map DisciplinaID Int -> Trajetoria -> ExplicacaoDisciplina -> NoDTO
-paraNoDTO cadeiaTCC mapaPlanejado traj ex =
+paraNoDTO :: Set.Set DisciplinaID -> Map.Map DisciplinaID Int -> Map.Map DisciplinaID Int -> Trajetoria -> ExplicacaoDisciplina -> NoDTO
+paraNoDTO cadeiaTCC mapaPlanejado mapaCurso traj ex =
     let d                = expDisciplina ex
         DisciplinaID cod = idDisciplina d
         reqs             = [ r | DisciplinaID r <- extrairIdsRegra (regraPreReq d) ]
@@ -161,7 +177,19 @@ paraNoDTO cadeiaTCC mapaPlanejado traj ex =
         , noSemestre      = semestre d
         , noCargaHoraria  = cargaHoraria d
         , noPreRequisitos = reqs
+        , noQuebras       = [r | DisciplinaID r <- requisitosQuebrados traj (idDisciplina d)]
+        , noSemestrePlanejadoCurso = Map.lookup (idDisciplina d) mapaCurso
+        , noOferta = case ofertaCadastrada d of
+            Just OfertaSemestresImpares -> "impares"
+            Just OfertaSemestresPares -> "pares"
+            Just (OfertaEspecifica _) -> "especifica"
+            _ -> "todo_semestre"
+        , noOfertaEspecifica = case ofertaCadastrada d of
+            Just (OfertaEspecifica xs) -> xs
+            _ -> []
+        , noSemestreMinimo = max (semestre d) (maybe 1 id (semestreMinimo d))
         , noEstadoAtual   = estadoParaTexto est
+        , noAdiadaManualmente = idDisciplina d `Set.member` adiadasNoAtual traj
         , noCategoria     = cat
         , noDetalhe       = expResumo ex
         , noMotivos       = mots
@@ -209,15 +237,17 @@ calcularResposta srv quebradasIds msg =
     let ppc       = srvPPCAtivo srv
         traj      = srvTrajetoria srv
         cfg       = srvConfig srv
-        cadeiaTCC = ancestraisDeVarios (disciplinas ppc) (etapasTCC ppc)
+        cadeiaTCC = Set.fromList (map idDisciplina (matrizCaminhoTCCPara ppc traj))
         semsPlan  = either (const []) id (simularTrajetoria cfg ppc traj)
         (mDesb, mTCC, mCurso) = calcularMarcosTCC cfg ppc traj
         exps      = diagnosticarMatriz cfg ppc traj semsPlan
         avisos    = gerarAvisosIncerteza ppc cfg traj
-        -- Em qual semestre da simulação cada disciplina foi planejada (a primeira ocorrência vale).
         planejado = Map.fromListWith min
             [ (idDisciplina d, spNumero sp) | sp <- semsPlan, d <- spDisciplinas sp ]
-        nos       = map (paraNoDTO cadeiaTCC planejado traj) exps
+        semsCurso = either (const []) id (simularTrajetoria (cfg { objetivoAlvo = ConcluirCurso }) ppc traj)
+        planejadoCurso = Map.fromListWith min
+            [(idDisciplina d, spNumero sp) | sp <- semsCurso, d <- spDisciplinas sp]
+        nos       = map (paraNoDTO cadeiaTCC planejado planejadoCurso traj) exps
         idsBase   = case semsPlan of
             (s0:_) -> [ cod | d <- spDisciplinas s0, let DisciplinaID cod = idDisciplina d ]
             []     -> []
@@ -249,6 +279,7 @@ calcularResposta srv quebradasIds msg =
             { respIniciado         = srvIniciado srv
             , respPPCsDisponiveis  = map paraPPCResumo (srvPPCs srv)
             , respPPCAtivo         = paraPPCResumo ppc
+            , respMarcacoesManuais = Map.size (srvMarcacoes srv)
             , respSemestreRef      = semestreRef traj
             , respLimiteHoras      = limiteCarga cfg
             , respModoOferta       = if considerarOferta cfg then "par_impar" else "adiantamento"
@@ -270,15 +301,27 @@ iniciarServidor ppcs trajInicial = do
     ppc0 <- case ppcs of
         (p:_) -> pure p
         []    -> ioError (userError "Nenhum PPC cadastrado.")
-    let cfg0 = ConfiguracaoPlano 400 False ChegarAoTCC
-    refSrv <- newIORef (EstadoServidor ppcs ppc0 trajInicial cfg0 Nothing False)
+    let cfg0 = ConfiguracaoPlano 420 True ChegarAoTCC
+    refSrv <- newIORef (EstadoServidor ppcs ppc0 trajInicial cfg0 Nothing Map.empty False)
 
     putStrLn "\n[PlanGrad Visual] Abra no navegador: http://localhost:3000"
     scotty 3000 $ do
-        get "/" $ do
-            htmlBytes <- liftIO (BL.readFile "static/index.html")
-            setHeader "Content-Type" "text/html; charset=utf-8"
-            raw htmlBytes
+        let servirArquivo tipo caminho = do
+                bytes <- liftIO (BL.readFile caminho)
+                setHeader "Content-Type" tipo
+                setHeader "Cache-Control" "no-cache"
+                raw bytes
+            pagina = servirArquivo "text/html; charset=utf-8" "static/index.html"
+            css = servirArquivo "text/css; charset=utf-8" "static/styles.css"
+            js = servirArquivo "application/javascript; charset=utf-8" "static/app.js"
+
+        get "/" pagina
+        get "/index.html" pagina
+        get "/static/index.html" pagina
+        get "/styles.css" css
+        get "/static/styles.css" css
+        get "/app.js" js
+        get "/static/app.js" js
 
         get "/api/estado" $ do
             srv <- liftIO (readIORef refSrv)
@@ -295,10 +338,20 @@ iniciarServidor ppcs trajInicial = do
                     Nothing -> srvPPCAtivo srv
             let novoSem    = max 1 (reqSemestreRef req)
             let novoLimite = min 600 (max 30 (reqLimiteHoras req))
-            let usaOferta  = reqModoOferta req == Just "par_impar"
+            let usaOferta  = reqModoOferta req /= Just "adiantamento"
             let novaCfg    = ConfiguracaoPlano novoLimite usaOferta ChegarAoTCC
-            let novaTraj   = inicializarProgressaoIdeal ppcSel novoSem
-            let srvBase    = srv { srvPPCAtivo = ppcSel, srvTrajetoria = novaTraj, srvConfig = novaCfg, srvUltimaRota = Nothing, srvIniciado = True }
+            let anterior = srvTrajetoria srv
+            let preservar = srvIniciado srv && ppcBase anterior == idPPC ppcSel && reqResetar req /= Just True
+            let marcacoes = if preservar then srvMarcacoes srv else Map.empty
+            let quebras = if preservar then quebrasRequisitos anterior else Map.empty
+            let ideal = inicializarProgressaoIdeal ppcSel novoSem
+            let estados = Map.union marcacoes (estadoDisciplinas ideal)
+            let adiadas = Map.keysSet (Map.filter (`elem` [Pendente, Reprovada]) marcacoes)
+            let (estadosValidos, _) = invalidarSuposicoesComQuebras (disciplinas ppcSel) quebras estados
+            let novaTraj = if preservar && semestreRef anterior == novoSem
+                           then anterior
+                           else ideal { estadoDisciplinas = estadosValidos, quebrasRequisitos = quebras, adiadasNoAtual = adiadas }
+            let srvBase = srv { srvPPCAtivo = ppcSel, srvTrajetoria = novaTraj, srvConfig = novaCfg, srvUltimaRota = Nothing, srvMarcacoes = marcacoes, srvIniciado = True }
             let (rotaNova, dto) = calcularResposta srvBase [] "Trajeto até o TCC calculado."
             liftIO (modifyIORef' refSrv (\_ -> srvBase { srvUltimaRota = Just rotaNova }))
             json dto
@@ -317,10 +370,29 @@ iniciarServidor ppcs trajInicial = do
                             let (_, dto) = calcularResposta srv [] (T.pack erro)
                             json dto
                         Right (novaTraj, quebradas) -> do
-                            let srvAtual = srv { srvTrajetoria = novaTraj, srvIniciado = True }
+                            let srvAtual = srv { srvTrajetoria = novaTraj, srvMarcacoes = Map.insert idDisc novoEstado (srvMarcacoes srv), srvIniciado = True }
                             let (rotaNova, dto) = calcularResposta srvAtual quebradas "Situação atualizada!"
                             liftIO (modifyIORef' refSrv (\_ -> srvAtual { srvUltimaRota = Just rotaNova }))
                             json dto
+
+        post "/api/quebra" $ do
+            req <- jsonData :: ActionM QuebraRequisicaoDTO
+            srv <- liftIO (readIORef refSrv)
+            let alvo = normalizarID (T.unpack (reqDisciplinaQuebra req))
+            let pre = normalizarID (T.unpack (reqPreRequisitoQuebra req))
+            let etapas = etapasTCC (srvPPCAtivo srv)
+            let protegida = considerarOferta (srvConfig srv) && reqQuebraAtiva req && (pre, alvo) `elem` zip etapas (drop 1 etapas)
+            let resultado = if protegida then Left "A aprovação da etapa anterior do TCC é exigida na oferta regular."
+                            else alterarQuebra (disciplinas (srvPPCAtivo srv)) alvo pre (reqQuebraAtiva req) (srvTrajetoria srv)
+            case resultado of
+                Left erro -> do
+                    let (_, dto) = calcularResposta srv [] (T.pack erro)
+                    json dto
+                Right (novaTraj, quebradas) -> do
+                    let srvAtual = srv { srvTrajetoria = novaTraj, srvIniciado = True }
+                    let (rotaNova, dto) = calcularResposta srvAtual quebradas "Cenário de quebra atualizado."
+                    liftIO (modifyIORef' refSrv (\_ -> srvAtual { srvUltimaRota = Just rotaNova }))
+                    json dto
 
         post "/api/editar-lote" $ do
             req <- jsonData :: ActionM EditarLoteRequisicaoDTO
@@ -332,7 +404,9 @@ iniciarServidor ppcs trajInicial = do
                 Just novoEstado -> do
                     let ids = map (normalizarID . T.unpack) (reqCodigosLote req)
                     let (novaTraj, quebradas) = aplicarLote (disciplinas (srvPPCAtivo srv)) novoEstado ids (srvTrajetoria srv)
-                    let srvAtual = srv { srvTrajetoria = novaTraj, srvIniciado = True }
+                    let validos = filter (\cid -> Map.member cid (estadoDisciplinas novaTraj)) ids
+                    let marcacoes = foldl (\acc cid -> Map.insert cid novoEstado acc) (srvMarcacoes srv) validos
+                    let srvAtual = srv { srvTrajetoria = novaTraj, srvMarcacoes = marcacoes, srvIniciado = True }
                     let (rotaNova, dto) = calcularResposta srvAtual quebradas "Semestre atualizado!"
                     liftIO (modifyIORef' refSrv (\_ -> srvAtual { srvUltimaRota = Just rotaNova }))
                     json dto

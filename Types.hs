@@ -1,3 +1,5 @@
+--define os tipos de dados do sistema
+
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE DeriveGeneric #-}
 {-# LANGUAGE DeriveAnyClass #-}
@@ -8,12 +10,11 @@ module Types where
 import Data.Text (Text)
 import qualified Data.Text as T
 import Data.Map (Map)
+import Data.Set (Set)
 import Data.Foldable (toList)
 import GHC.Generics (Generic)
 import Data.Aeson
 import Data.Aeson.Types (Parser)
-
--- | Identificadores fortemente tipados (evitam troca acidental entre códigos).
 newtype InstituicaoID = InstituicaoID Text
     deriving stock (Show, Eq, Ord, Generic)
     deriving anyclass (FromJSON, ToJSON, FromJSONKey, ToJSONKey)
@@ -30,13 +31,11 @@ newtype DisciplinaID = DisciplinaID Text
     deriving stock (Show, Eq, Ord, Generic)
     deriving anyclass (FromJSON, ToJSON, FromJSONKey, ToJSONKey)
 
--- | Unidade oficial de carga da matriz curricular.
+--criação das infos próprias    
 data UnidadeCarga
     = HorasAula
     | Creditos
     deriving (Show, Eq, Generic, ToJSON, FromJSON)
-
--- | Informação opcional de oferta semestral cadastrada no PPC.
 data OfertaSemestral
     = OfertaTodoSemestre
     | OfertaSemestresImpares
@@ -50,16 +49,12 @@ instance FromJSON OfertaSemestral where
         "impares"       -> pure OfertaSemestresImpares
         "pares"         -> pure OfertaSemestresPares
         other           -> fail $ "Regra de oferta desconhecida: " ++ T.unpack other
-
--- | Modelagem algébrica de pré-requisitos (simples, múltiplos ou alternativos).
 data RegraPreRequisito
     = SemPreRequisito
     | Obrigatorio DisciplinaID
     | TodosDe [RegraPreRequisito]
     | QualquerUmDe [RegraPreRequisito]
     deriving (Show, Eq, Generic, ToJSON)
-
--- | Aceita tanto o formato legado JSON (["CCB0901"]) quanto regras estruturadas.
 instance FromJSON RegraPreRequisito where
     parseJSON v@(Array arr) = do
         ids <- mapM parseJSON (toList arr) :: Parser [DisciplinaID]
@@ -76,16 +71,12 @@ instance FromJSON RegraPreRequisito where
             "qualquerumde"    -> QualquerUmDe <$> o .: "regras"
             _                 -> fail $ "Tipo de regra inválido: " ++ T.unpack tipo
     parseJSON _ = fail "Formato inválido para RegraPreRequisito"
-
--- | Extrai todos os identificadores mencionados em uma regra de pré-requisito.
 extrairIdsRegra :: RegraPreRequisito -> [DisciplinaID]
 extrairIdsRegra regra = case regra of
     SemPreRequisito  -> []
     Obrigatorio cid  -> [cid]
     TodosDe rs       -> concatMap extrairIdsRegra rs
     QualquerUmDe rs  -> concatMap extrairIdsRegra rs
-
--- | Disciplina oficial da matriz curricular.
 data Disciplina = Disciplina
     { idDisciplina     :: DisciplinaID
     , nome             :: Text
@@ -106,8 +97,6 @@ instance FromJSON Disciplina where
         oferta <- o .:? "oferta"
         semMin <- o .:? "semestreMinimo"
         pure $ Disciplina cid nm sem ch regra oferta semMin
-
--- | Metadados oficiais de um PPC cadastrado no repositório.
 data PPC = PPC
     { idPPC          :: PPCID
     , instituicao    :: Text
@@ -121,7 +110,7 @@ data PPC = PPC
     , disciplinas    :: [Disciplina]
     } deriving (Show, Eq, Generic, ToJSON, FromJSON)
 
--- | Situação acadêmica individual de cada disciplina.
+--as disciplinas recebem uma dessas informações
 data EstadoDisciplina
     = ConcluidaConfirmada
     | ConcluidaPorSuposicao
@@ -131,12 +120,12 @@ data EstadoDisciplina
     | NaoInformada
     | Dispensada
     deriving (Show, Eq, Ord, Generic, ToJSON, FromJSON)
-
--- | Trajetória acadêmica individual (isolada dos dados oficiais do PPC).
 data Trajetoria = Trajetoria
     { ppcBase           :: PPCID
     , semestreRef       :: Int
     , estadoDisciplinas :: Map DisciplinaID EstadoDisciplina
+    , quebrasRequisitos :: Map DisciplinaID [DisciplinaID]
+    , adiadasNoAtual    :: Set DisciplinaID
     } deriving (Show, Eq, Generic, ToJSON, FromJSON)
 
 data ObjetivoPlanejamento

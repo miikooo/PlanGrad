@@ -1,3 +1,6 @@
+--implementa critérios alternativos de planejamento
+--parei de chamar
+
 module Optimization where
 
 import Types
@@ -10,6 +13,7 @@ import Data.Ord (Down(..))
 import Data.Text (Text)
 import qualified Data.Text as T
 
+--compara as tres estratégias
 data CriterioPlanejamento
     = TrajetoMaisRapidoTCC
     | CargaEquilibradaTCC

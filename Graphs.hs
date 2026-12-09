@@ -1,3 +1,6 @@
+--implementa as operações sobre grafos
+--DAG
+
 module Graphs
     ( Grafo
     , construirGrafo
@@ -18,6 +21,7 @@ import qualified Data.Map as Map
 import Data.Set (Set)
 import qualified Data.Set as Set
 
+--sinonimo
 type Grafo = Map DisciplinaID [DisciplinaID]
 
 construirGrafo :: [Disciplina] -> Grafo
@@ -44,7 +48,7 @@ temCiclo matriz =
     let grafo = construirGrafo matriz
         explorar (True, vis) _ = (True, vis)
         explorar (False, vis) no = dfs Set.empty vis no
-
+--se ja está no caminho atual da busca, descobre um cilco
         dfs emCurso visitados u
             | u `Set.member` emCurso   = (True, visitados)
             | u `Set.member` visitados = (False, visitados)
@@ -58,7 +62,7 @@ temCiclo matriz =
         passo emCurso' (False, vis) v = dfs emCurso' vis v
     in fst (foldl explorar (False, Set.empty) (Map.keys grafo))
 
--- | Valida integralmente um PPC antes do planejamento.
+--valida o PPC antes de planejar
 validarPPC :: PPC -> Either ErroValidacao ()
 validarPPC ppc
     | null (disciplinas ppc) = Left CurriculoVazio
@@ -74,6 +78,7 @@ validarPPC ppc
     duplicados   = encontrarPreRequisitosDuplicados (disciplinas ppc)
     tccInvalidos = [ tid | tid <- etapasTCC ppc, not (tid `Set.member` idsValidos) ]
 
+--organização de vértices de um grafo respeitando as dependencias
 ordenacaoTopologica :: [Disciplina] -> [DisciplinaID]
 ordenacaoTopologica matriz =
     let adj = construirGrafo matriz
@@ -85,6 +90,7 @@ ordenacaoTopologica matriz =
                 in (vis', acc' ++ [u])
     in snd (foldl visitar (Set.empty, []) (map idDisciplina matriz))
 
+--encontra os pre requisitos de um disciplina diretos ou indiretos
 ancestraisDe :: [Disciplina] -> DisciplinaID -> Set DisciplinaID
 ancestraisDe matriz alvo = ancestraisDeVarios matriz [alvo]
 
@@ -99,7 +105,7 @@ ancestraisDeVarios matriz alvos =
                 in buscar (Set.insert x acc) (reqs ++ xs)
     in buscar Set.empty alvos
 
--- | Retorna todas as disciplinas que dependem direta ou indiretamente de uma disciplina base.
+-- retorna todas as disciplinas que dependem direta ou indiretamente de uma disciplina base.
 dependentesTransitivosDe :: [Disciplina] -> DisciplinaID -> Set DisciplinaID
 dependentesTransitivosDe matriz baseId =
     let diretos u = [ idDisciplina d | d <- matriz, u `elem` extrairIdsRegra (regraPreReq d) ]

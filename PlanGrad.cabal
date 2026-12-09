@@ -70,7 +70,7 @@ executable PlanGrad
     -- Bibliotecas externas
     build-depends:    base >= 4.14 && < 5,
                       text,
-                      containers,
+                      containers, 
                       aeson,
                       bytestring,
                       scotty

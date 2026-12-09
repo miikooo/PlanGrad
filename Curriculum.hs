@@ -1,3 +1,5 @@
+--carrega e interpreta a matriz curricular.
+
 {-# LANGUAGE OverloadedStrings #-}
 
 module Curriculum where
@@ -8,6 +10,8 @@ import qualified Data.ByteString as B
 import Control.Exception (try, SomeException)
 import qualified Data.Text as T
 
+
+--recebe o json e transforma em haskell
 carregarListaDisciplinas :: FilePath -> IO [Disciplina]
 carregarListaDisciplinas caminho = do
     tentativa <- try (B.readFile caminho) :: IO (Either SomeException B.ByteString)
@@ -25,7 +29,11 @@ carregarPrimeiroDisponivel (x:xs) = do
     res <- carregarListaDisciplinas x
     if not (null res) then return res else carregarPrimeiroDisponivel xs
 
--- | Carrega o repositório de PPCs oficiais cadastrados.
+ofertaRegularBCC :: Disciplina -> Disciplina
+ofertaRegularBCC d = case ofertaCadastrada d of
+    Just _ -> d
+    Nothing -> d { ofertaCadastrada = Just (if odd (semestre d) then OfertaSemestresImpares else OfertaSemestresPares) }
+
 carregarRepositorioPPCs :: IO [PPC]
 carregarRepositorioPPCs = do
     discsBCC <- carregarPrimeiroDisponivel ["bcc_blumenau.json", "bcc_blumenau_3.json"]
@@ -39,9 +47,9 @@ carregarRepositorioPPCs = do
                 , versaoPPC      = "PPC 2023 (Matriz Vigente)"
                 , vigenciaPPC    = "2023/1 — Atual"
                 , origemDados    = "Matriz Curricular Oficial cadastrada no repositório PlanGrad"
-                , observacoesPPC = Just "TCC dividido em 2 etapas obrigatórias: Projeto de TCC (CCB0946) e TCC (CCB0949). Dados de oferta semestral real não constam na matriz."
+                , observacoesPPC = Just "TCC dividido em 2 etapas obrigatórias: Projeto de TCC (CCB0946) e TCC (CCB0949). Oferta regular estimada pela paridade da matriz; turmas reais dependem do calendário acadêmico."
                 , unidadeCarga   = HorasAula
                 , etapasTCC      = [DisciplinaID "CCB0946", DisciplinaID "CCB0949"]
-                , disciplinas    = discsBCC
+                , disciplinas    = map ofertaRegularBCC discsBCC
                 }
             ]

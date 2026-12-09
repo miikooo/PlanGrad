@@ -1,10 +1,13 @@
+--interpreta os resultados do planejamento.
+
 {-# LANGUAGE OverloadedStrings #-}
 
 module Explanation where
 
 import Types
 import Eligibility (foiCumprida, ofertaCompativel)
-import Planner (matrizCaminhoTCC, profundidadeDependentes, contarDependentes)
+import Trajectory (regraEfetiva)
+import Planner (matrizCaminhoTCCPara, profundidadeDependentes, contarDependentes)
 import Data.List (find, (\\))
 import Data.Maybe (isNothing)
 import Data.Map (Map)
@@ -49,15 +52,15 @@ formatarMotivo motivo = case motivo of
     ReqAlternativoFaltante nomes ->
         "Necessário cumprir ao menos uma entre: " <> T.intercalate " ou " nomes
     NaoOfertadaNoSemestre semDisc semAtual ->
-        T.pack ("Oferta restrita ao " ++ show semDisc ++ "º período (não ofertada no " ++ show semAtual ++ "º sem.)")
+        T.pack ("Oferta incompatível com o " ++ show semAtual ++ "º semestre (referência PPC: " ++ show semDisc ++ "º).")
     SemestreMinimoNaoAtingido semAtual semMin ->
-        T.pack ("Exige estar no mínimo no " ++ show semMin ++ "º semestre (simulação atual no " ++ show semAtual ++ "º sem.)")
+        T.pack ("Planejamento a partir do " ++ show semMin ++ "º semestre (simulação atual no " ++ show semAtual ++ "º sem.)")
 
 diagnosticarMatriz :: ConfiguracaoPlano -> PPC -> Trajetoria -> [SemestrePlanejado] -> [ExplicacaoDisciplina]
 diagnosticarMatriz cfg ppc traj semsPlanejados =
     let matriz    = disciplinas ppc
         mapaDiscs = Map.fromList [ (idDisciplina d, d) | d <- matriz ]
-        subTCC    = matrizCaminhoTCC ppc
+        subTCC    = matrizCaminhoTCCPara ppc traj
         setTCC    = Set.fromList (map idDisciplina subTCC)
 
         semestreAlocado cid =
@@ -67,8 +70,8 @@ diagnosticarMatriz cfg ppc traj semsPlanejados =
             let cid = idDisciplina d
                 est = Map.findWithDefault NaoInformada cid (estadoDisciplinas traj)
                 bloqSem = [ SemestreMinimoNaoAtingido (semestreRef traj) sMin
-                          | Just sMin <- [semestreMinimo d], semestreRef traj < sMin ]
-                bloqReq = analisarBloqueiosRegra mapaDiscs traj (regraPreReq d)
+                          | let sMin = max (semestre d) (maybe 1 id (semestreMinimo d)), semestreRef traj < sMin ]
+                bloqReq = analisarBloqueiosRegra mapaDiscs traj (regraEfetiva traj d)
                 bloqOfe = [ NaoOfertadaNoSemestre (semestre d) (semestreRef traj)
                           | not (ofertaCompativel cfg d (semestreRef traj)) ]
                 bloqs   = bloqSem ++ bloqOfe ++ bloqReq
@@ -93,7 +96,7 @@ diagnosticarMatriz cfg ppc traj semsPlanejados =
                             Just sp ->
                                 let justif = if spNumero sp == semestreRef traj
                                              then T.pack ("Incluída no " ++ show (spNumero sp) ++ "º sem. (desbloqueia " ++ show desb ++ " disciplina(s), cadeia de profundidade " ++ show prof ++ ").")
-                                             else T.pack ("Planejada para o " ++ show (spNumero sp) ++ "º sem. após cumprir requisitos.")
+                                             else T.pack ("Planejada para o " ++ show (spNumero sp) ++ "º sem.")
                                 in (SugeridaNoSemestre (spNumero sp) justif, justif)
                             Nothing ->
                                 ( AdiadaPorCargaHoraria (cargaHoraria d)
@@ -104,7 +107,7 @@ diagnosticarMatriz cfg ppc traj semsPlanejados =
 
 gerarAvisosIncerteza :: PPC -> ConfiguracaoPlano -> Trajetoria -> [Text]
 gerarAvisosIncerteza ppc cfg traj =
-    let subTCC = matrizCaminhoTCC ppc
+    let subTCC = matrizCaminhoTCCPara ppc traj
         qtdSupostas = length
             [ d | d <- subTCC
             , Map.lookup (idDisciplina d) (estadoDisciplinas traj) == Just ConcluidaPorSuposicao
@@ -121,12 +124,12 @@ gerarAvisosIncerteza ppc cfg traj =
         , [ T.pack ("Atenção: " ++ show qtdNaoInf ++ " disciplina(s) na cadeia do TCC está(ão) como 'Não Informada' e não libera(m) pré-requisitos.")
           | qtdNaoInf > 0
           ]
-        , [ T.pack "Esta rota não considera a oferta real das disciplinas por período letivo, pois esses dados não estão cadastrados no PPC."
+        , [ T.pack "O plano considera as quebras de pré-requisito selecionadas como hipóteses de autorização, sem dar aprovação nas matérias pendentes." | not (Map.null (quebrasRequisitos traj)) ]
+        , [ T.pack "A rota não restringe todas as ofertas por período letivo."
           | semDadosOferta || not (considerarOferta cfg)
           ]
+        , [ T.pack "Oferta regular estimada; confirme as turmas no calendário acadêmico." | considerarOferta cfg ]
         ]
-
--- | Compara a rota anterior com a nova rota após edição do estudante.
 compararRotas :: [Disciplina] -> Maybe RotaCompleta -> RotaCompleta -> [DisciplinaID] -> Maybe DiffRota
 compararRotas _ Nothing _ _ = Nothing
 compararRotas matriz (Just ant) nova quebradasIds =

@@ -1,21 +1,33 @@
+--simula e planeja os semestres.
+
 module Planner where
 
 import Types
 import Graphs (ordenacaoTopologica, ancestraisDeVarios)
 import Eligibility
+import Trajectory (regraEfetiva, regraComQuebras)
 import Data.List (sortOn, elemIndex)
 import Data.Maybe (fromMaybe)
 import Data.Ord (Down(..))
-import Data.Set (Set)
 import qualified Data.Set as Set
 import qualified Data.Map as Map
 import qualified Data.Text as T
 
--- | Retorna o subconjunto de disciplinas que levam direta ou indiretamente às etapas do TCC.
 matrizCaminhoTCC :: PPC -> [Disciplina]
 matrizCaminhoTCC ppc =
     let cadeia = ancestraisDeVarios (disciplinas ppc) (etapasTCC ppc)
     in filter (\d -> idDisciplina d `Set.member` cadeia) (disciplinas ppc)
+
+matrizCaminhoTCCPara :: PPC -> Trajetoria -> [Disciplina]
+matrizCaminhoTCCPara ppc traj =
+    let matriz = disciplinas ppc
+        efetiva d =
+            let r = regraEfetiva traj d
+                historica = foiCumprida (idDisciplina d) traj || statusAtual (idDisciplina d) traj == EmAndamento
+                faltantes = filter (\cid -> not (foiCumprida cid traj)) (extrairIdsRegra r)
+            in d { regraPreReq = if historica then regraComQuebras faltantes r else r }
+        cadeia = ancestraisDeVarios (map efetiva matriz) (etapasTCC ppc)
+    in filter (\d -> idDisciplina d `Set.member` cadeia) matriz
 
 profundidadeDependentes :: [Disciplina] -> DisciplinaID -> Int
 profundidadeDependentes matriz idBase =
@@ -34,33 +46,41 @@ contarDependentes matriz idInicial =
         | x `Set.member` acc = buscar acc xs
         | otherwise          = buscar (Set.insert x acc) (filhosDiretos x ++ xs)
 
--- | Prioriza reprovações e disciplinas da cadeia crítica até o TCC.
+--organiza por emestre original, a profundidade das dependências, a quantidade de dependentes, a carga horária e a posição na ordenação topológica  
+--heuristica lazy evaluation
 ordenarElegiveisTCC :: ConfiguracaoPlano -> PPC -> Trajetoria -> [Disciplina]
 ordenarElegiveisTCC cfg ppc traj =
     let dominio    = case objetivoAlvo cfg of
-            ChegarAoTCC   -> matrizCaminhoTCC ppc
+            ChegarAoTCC   -> matrizCaminhoTCCPara ppc traj
             ConcluirCurso -> disciplinas ppc
-        elegiveis  = disciplinasElegiveis cfg dominio traj
-        cadeiaTCC  = Set.fromList (map idDisciplina (matrizCaminhoTCC ppc))
+        etapas = etapasTCC ppc
+        etapasAnteriores d = takeWhile (/= idDisciplina d) etapas
+        etapaLiberada d = not (considerarOferta cfg) || idDisciplina d `notElem` etapas
+                       || all (`foiCumprida` traj) (etapasAnteriores d)
+        elegiveis  = filter (\d -> idDisciplina d `Set.notMember` adiadasNoAtual traj && etapaLiberada d)
+                       (disciplinasElegiveis cfg dominio traj)
+        cadeiaTCC  = Set.fromList (map idDisciplina (matrizCaminhoTCCPara ppc traj))
         ordemIdeal = ordenacaoTopologica dominio
         pos d      = fromMaybe 999 (elemIndex (idDisciplina d) ordemIdeal)
         grupo d    =
             let ehTCC = idDisciplina d `Set.member` cadeiaTCC
-            in case statusAtual (idDisciplina d) traj of
-                Reprovada -> if ehTCC then (0 :: Int) else 1
-                _ | ehTCC                        -> 2
-                  | semestre d <= semestreRef traj -> 3
-                  | otherwise                    -> 4
+            in if considerarOferta cfg && length etapas > 1 && idDisciplina d == last etapas
+               then (-1 :: Int)
+               else case statusAtual (idDisciplina d) traj of
+                    Reprovada -> if ehTCC then (0 :: Int) else 2
+                    _ | ehTCC -> 1
+                      | otherwise -> 3
         chave d    =
             ( grupo d
+            , semestre d
             , Down (profundidadeDependentes dominio (idDisciplina d))
             , Down (contarDependentes dominio (idDisciplina d))
-            , semestre d
             , Down (cargaHoraria d)
             , pos d
             )
     in sortOn chave elegiveis
 
+--algoritmo guloso: um problema
 selecionarPorCarga :: Int -> [Disciplina] -> [Disciplina]
 selecionarPorCarga _ [] = []
 selecionarPorCarga limite (d:ds)
@@ -78,27 +98,23 @@ avancarUmSemestre :: [Disciplina] -> [Disciplina] -> Trajetoria -> Trajetoria
 avancarUmSemestre concluidasNoSem emCursoNoSem traj =
     let mapa0 = estadoDisciplinas traj
         mapa1 = foldl (\acc d -> Map.insert (idDisciplina d) ConcluidaConfirmada acc) mapa0 (concluidasNoSem ++ emCursoNoSem)
-    in traj { semestreRef = semestreRef traj + 1, estadoDisciplinas = mapa1 }
-
--- | Verifica se alguma disciplina obrigatória do alvo excede o limite de carga configurado.
-verificarCapacidadeMinima :: ConfiguracaoPlano -> PPC -> Either ErroValidacao ()
-verificarCapacidadeMinima cfg ppc =
+    in traj { semestreRef = semestreRef traj + 1, estadoDisciplinas = mapa1, adiadasNoAtual = Set.empty }
+verificarCapacidadeMinima :: ConfiguracaoPlano -> PPC -> Trajetoria -> Either ErroValidacao ()
+verificarCapacidadeMinima cfg ppc traj =
     let dominio = case objetivoAlvo cfg of
-            ChegarAoTCC   -> matrizCaminhoTCC ppc
+            ChegarAoTCC   -> matrizCaminhoTCCPara ppc traj
             ConcluirCurso -> disciplinas ppc
-        excedentes = [ d | d <- dominio, cargaHoraria d > limiteCarga cfg ]
+        excedentes = [ d | d <- dominio, not (foiCumprida (idDisciplina d) traj), statusAtual (idDisciplina d) traj /= EmAndamento, cargaHoraria d > limiteCarga cfg ]
     in case excedentes of
         (d:_) -> Left (CargaInsuficienteParaDisciplina (idDisciplina d) (nome d) (cargaHoraria d) (limiteCarga cfg))
         []    -> Right ()
-
--- | Simula cronologicamente semestre a semestre até cumprir o objetivo configurado.
 simularTrajetoria :: ConfiguracaoPlano -> PPC -> Trajetoria -> Either ErroValidacao [SemestrePlanejado]
 simularTrajetoria cfg ppc trajInicial = do
-    verificarCapacidadeMinima cfg ppc
+    verificarCapacidadeMinima cfg ppc trajInicial
     pure (loop (0 :: Int) trajInicial)
   where
     dominio = case objetivoAlvo cfg of
-        ChegarAoTCC   -> matrizCaminhoTCC ppc
+        ChegarAoTCC   -> matrizCaminhoTCCPara ppc trajInicial
         ConcluirCurso -> disciplinas ppc
 
     objetivoAtingido traj =
@@ -117,7 +133,7 @@ simularTrajetoria cfg ppc trajInicial = do
                 todasSem     = emCursoAtual ++ novas
                 cargaTot     = sum (map cargaHoraria todasSem)
                 obs          = [ T.pack ("Inclui " ++ show (length emCursoAtual) ++ " disciplina(s) em andamento.") | not (null emCursoAtual) ]
-                            ++ [ T.pack "Semestre de espera: pré-requisitos pendentes ou semestre mínimo ainda não atingido." | null todasSem ]
+                            ++ [ T.pack "Semestre de espera: oferta, pré-requisitos ou semestre mínimo." | null todasSem ]
                 semPlan      = SemestrePlanejado
                     { spNumero       = semestreRef traj
                     , spDisciplinas  = todasSem
@@ -128,7 +144,6 @@ simularTrajetoria cfg ppc trajInicial = do
                 trajFutura   = avancarUmSemestre novas emCursoAtual traj
             in semPlan : loop (passos + 1) trajFutura
 
--- | Calcula os 3 marcos principais: Desbloquear TCC, Concluir TCC e Concluir Curso.
 calcularMarcosTCC :: ConfiguracaoPlano -> PPC -> Trajetoria -> (Maybe Int, Maybe Int, Maybe Int)
 calcularMarcosTCC cfg ppc traj =
     let cfgTCC      = cfg { objetivoAlvo = ChegarAoTCC }
@@ -153,7 +168,9 @@ calcularMarcosTCC cfg ppc traj =
             case encontrou of
                 (s:_) -> Just s
                 []    -> if foiCumprida uid traj then Just (semestreRef traj) else Nothing
-        semConcCurso = case reverse semsCurso of
+        concluidasCurso = Set.fromList [idDisciplina d | sp <- semsCurso, d <- spDisciplinas sp]
+        cursoCompleto = all (\d -> foiCumprida (idDisciplina d) traj || idDisciplina d `Set.member` concluidasCurso) (disciplinas ppc)
+        semConcCurso = if not cursoCompleto then Nothing else case reverse semsCurso of
             (ult:_) -> Just (spNumero ult)
             []      -> Just (semestreRef traj)
     in (semDesbloq, semConcTCC, semConcCurso)

@@ -1,7 +1,9 @@
+--verifica se uma disciplina pode ser cursada.
+
 module Eligibility where
 
 import Types
-import Trajectory (estaCumprida, avaliarRegraMapa)
+import Trajectory (estaCumprida, avaliarRegraMapa, regraEfetiva)
 import qualified Data.Map as Map
 
 foiCumprida :: DisciplinaID -> Trajetoria -> Bool
@@ -13,14 +15,10 @@ avaliarRegra traj = avaliarRegraMapa (estadoDisciplinas traj)
 
 estaLiberada :: Disciplina -> Trajetoria -> Bool
 estaLiberada disciplina traj =
-    avaliarRegra traj (regraPreReq disciplina)
-
--- | Verifica se o estudante já atingiu o semestre mínimo exigido pelo PPC (ex.: 7º sem. para Projeto de TCC).
+    avaliarRegra traj (regraEfetiva traj disciplina)
 semestreMinimoAtingido :: Disciplina -> Int -> Bool
 semestreMinimoAtingido disciplina semSimulado =
-    case semestreMinimo disciplina of
-        Nothing   -> True
-        Just sMin -> semSimulado >= sMin
+    semSimulado >= max (semestre disciplina) (maybe 1 id (semestreMinimo disciplina))
 
 ofertaCompativel :: ConfiguracaoPlano -> Disciplina -> Int -> Bool
 ofertaCompativel cfg disciplina semSimulado

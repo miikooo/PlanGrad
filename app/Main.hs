@@ -8,12 +8,13 @@ import Graphs (validarPPC)
 import Trajectory (inicializarProgressaoIdeal)
 import WebServer (iniciarServidor)
 
-main :: IO ()
-main = do
+main :: IO () --pode interagir com o usuario
+main = do --sequencia ações de entrada e saída
     putStrLn "\n============================================="
     putStrLn "   PLANGRAD — Planejador de Trajetória ao TCC"
     putStrLn "============================================="
 
+--casamento de padrões
     ppcs <- carregarRepositorioPPCs
     case ppcs of
         [] -> putStrLn "[ERRO] Nenhum PPC encontrado (verifique bcc_blumenau.json na pasta do projeto)."
